@@ -56,3 +56,27 @@ export async function allow(key, max, seconds) {
   if (n === 1) await redis("EXPIRE", key, seconds);
   return n <= max;
 }
+
+// ---------- 웹 푸시 ----------
+import webpush from "web-push";
+let vapidReady = false;
+function vapid() {
+  if (!vapidReady) {
+    webpush.setVapidDetails(process.env.VAPID_SUBJECT || `https://${publicHost()}`, process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
+    vapidReady = true;
+  }
+  return webpush;
+}
+export const publicHost = () => process.env.PUBLIC_HOST || process.env.VERCEL_PROJECT_PRODUCTION_URL || "haru-planner-six.vercel.app";
+
+// 사용자의 모든 기기로 알림 보내기. 만료된 구독은 지움. 보낸 기기 수를 돌려줌
+export async function pushToUser(u, payload) {
+  const subs = (await redis("HVALS", `subs:${u}`)) || [];
+  let sent = 0;
+  for (const raw of subs) {
+    let sub; try { sub = JSON.parse(raw); } catch { continue; }
+    try { await vapid().sendNotification(sub, JSON.stringify(payload), { TTL: 600, urgency: "high" }); sent++; }
+    catch (e) { if (e.statusCode === 404 || e.statusCode === 410) await redis("HDEL", `subs:${u}`, sub.endpoint); }
+  }
+  return sent;
+}

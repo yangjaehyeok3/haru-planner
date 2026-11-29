@@ -186,6 +186,7 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
 .c-fixed{background:var(--fixed);color:var(--surface)}
 .c-sudden{background:var(--dawn);color:#fff}
 .c-task{background:var(--task);color:var(--surface)}
+.c-bell{background:transparent;color:var(--muted);border:1px solid var(--line)}
 .c-changed{background:var(--surface);color:var(--fixed);border:1px solid var(--fixed)}
 .c-conflict{background:var(--danger);color:#fff}
 .c-p1{background:var(--danger-soft);color:var(--danger)}
@@ -368,9 +369,15 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
         <div class="wake" id="wakeTime">--:--</div>
         <div class="calc" id="wakeCalc"></div>
         <div id="ringBox" hidden class="ringing"><span id="ringText">일어날 시간이에요</span><button class="btn-sm" id="ringStop">끄기</button></div>
-        <button class="btn-dawn btn-block" id="armBtn">이 시간에 알람 켜기</button>
+        <button class="btn-block" id="armBtn">앱을 켜 둔 채 소리로 깨우기</button>
         <button class="btn-ghost btn-sm" id="copyAlarm">시간 복사</button>
         <p class="hint" id="armHint"></p>
+      </div>
+      <div class="card">
+        <div class="toggle">
+          <span>매일 기상 알림<small id="wakeNote">휴대폰 알림으로 깨워요. 앱을 닫아 둬도 와요.</small></span>
+          <button class="switch" id="wakeSwitch" role="switch" aria-checked="true" aria-label="매일 기상 알림"></button>
+        </div>
       </div>
       <div class="card">
         <div class="toggle">
@@ -402,6 +409,22 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
       <div class="list">
         <div class="list-row"><span><b id="whoName"></b> 님</span><button class="btn-sm" id="logoutBtn">로그아웃</button></div>
         <div class="status" id="syncStatus">불러오는 중…</div>
+      </div>
+      <p class="section-label">알림</p>
+      <div class="card">
+        <div class="toggle">
+          <span>모든 알림<small>일정·할 일·기상 알림을 한 번에 켜고 꺼요</small></span>
+          <button class="switch" id="notifySwitch" role="switch" aria-checked="false" aria-label="모든 알림"></button>
+        </div>
+        <div class="grid2" id="notifyOpts">
+          <label>일정 기본 알림<select id="sEvRemind" class="remind-sel"></select></label>
+          <label>할 일 기본 알림<select id="sTkRemind" class="remind-sel"></select></label>
+        </div>
+        <p class="hint" id="pushHelp"></p>
+        <div class="row">
+          <button class="btn-sm" id="deviceOn" hidden>이 기기에서 알림 받기</button>
+          <button class="btn-sm" id="testPush">테스트 알림 보내기</button>
+        </div>
       </div>
       <p class="section-label">자동 배치</p>
       <div class="card">
@@ -468,6 +491,7 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
         <label>시작<input type="time" id="evStart" value="09:00" required></label>
         <label>끝<input type="time" id="evEnd" value="10:30" required></label>
       </div>
+      <label>알림<select id="evRemind" class="remind-sel"></select></label>
       <label>메모 (선택)<textarea id="evMemo" maxlength="500" placeholder="장소, 준비물, 링크, 기억할 것…"></textarea></label>
       <label style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);font-weight:500"><input type="checkbox" id="evWeekly"> 매주 같은 요일 반복 (4주)</label>
       <button class="btn-block" type="submit" style="background:var(--fixed);border-color:var(--fixed);color:var(--surface)">일정 추가</button>
@@ -482,6 +506,7 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
         <label>중요도<select id="tkPri"><option value="1">높음</option><option value="2" selected>보통</option><option value="3">낮음</option></select></label>
       </div>
       <label>마감 (선택)<input type="date" id="tkDue"></label>
+      <label>알림<select id="tkRemind" class="remind-sel"></select></label>
       <label>메모 (선택)<textarea id="tkMemo" maxlength="500" placeholder="참고 자료, 세부 할 일…"></textarea></label>
       <button class="btn-task btn-block" type="submit">할 일 추가</button>
     </form>
@@ -521,6 +546,7 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
       <label>시작<input type="time" id="shStart" required></label>
       <label>끝<input type="time" id="shEnd" required></label>
     </div>
+    <label>알림<select id="shRemind" class="remind-sel"></select></label>
     <label>메모<textarea id="shMemo" maxlength="500" placeholder="장소, 준비물, 링크, 기억할 것…"></textarea></label>
     <p class="hint" id="shNote"></p>
     <button type="submit" class="btn-task btn-block">저장</button>
@@ -541,6 +567,7 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
       <label>중요도<select id="tePri"><option value="1">높음</option><option value="2">보통</option><option value="3">낮음</option></select></label>
     </div>
     <label>마감 (선택)<input type="date" id="teDue"></label>
+    <label>알림<select id="teRemind" class="remind-sel"></select></label>
     <label>메모<textarea id="teMemo" maxlength="500" placeholder="참고 자료, 세부 할 일…"></textarea></label>
     <button type="submit" class="btn-task btn-block">저장</button>
     <button type="button" id="teDelete" class="btn-danger btn-block">할 일 삭제</button>
@@ -583,7 +610,7 @@ function undoable(msg) {
 /* ---------- 상태 ---------- */
 const DEFAULT = () => ({
   v: 1, events: [], tasks: [], plans: {}, breakfast: {},
-  settings: { prep: 30, travel: 30, meal: 20, dayStart: "08:00", dayEnd: "23:00", free: "08:30", earliest: "05:30", defaultBreakfast: true, autoPlan: true }
+  settings: { prep: 30, travel: 30, meal: 20, dayStart: "08:00", dayEnd: "23:00", free: "08:30", earliest: "05:30", defaultBreakfast: true, autoPlan: true, notify: false, wakeNotify: true, eventRemind: 10, taskRemind: 0 }
 });
 let S = DEFAULT();
 let view = today();
@@ -635,7 +662,7 @@ async function pushToServer() {
   if (!auth) return;
   if (syncing) { clearTimeout(syncT); syncT = setTimeout(pushToServer, 800); return; }
   syncing = true; dirty = false;
-  try { await api("api/data", { method: "PUT", body: { state: S } }); if (!dirty) $("syncStatus").textContent = "내 계정에 저장됨 · 다른 기기에서 로그인해도 그대로예요"; }
+  try { await api("api/data", { method: "PUT", body: { state: S } }); syncReminders(); if (!dirty) $("syncStatus").textContent = "내 계정에 저장됨 · 다른 기기에서 로그인해도 그대로예요"; }
   catch (e) { dirty = true; $("syncStatus").textContent = e.code === "offline" ? "오프라인 · 이 기기에 저장해 두고 연결되면 올려요" : "계정 저장 실패 · 이 기기에는 저장됐어요"; }
   finally { syncing = false; }
 }
@@ -860,6 +887,124 @@ async function parseSudden(text) {
   return localParse(text);
 }
 
+/* ---------- 알림 (웹 푸시) ---------- */
+const REMIND_OPTS = [["off","알림 없음"],["0","시작할 때"],["5","5분 전"],["10","10분 전"],["30","30분 전"],["60","1시간 전"],["1440","하루 전"]];
+document.querySelectorAll(".remind-sel").forEach(sel => sel.innerHTML = REMIND_OPTS.map(([v, l]) => `<option value="${v}">${l}</option>`).join(""));
+const readRemind = id => { const v = $(id).value; return v === "off" ? null : +v; };
+const setRemindSel = (id, v) => { $(id).value = v == null ? "off" : String(v); if ($(id).value === "") $(id).value = "10"; };
+const effRemind = (x, kind) => x.remind === undefined ? (kind === "ev" ? S.settings.eventRemind : S.settings.taskRemind) : x.remind;
+const remShort = m => m === 0 ? "시작할 때" : m >= 1440 ? "하루 전" : m >= 60 ? `${m / 60}시간 전` : `${m}분 전`;
+const remLead = m => m === 0 ? "지금 시작해요" : m >= 1440 ? "내일 이 시간에 시작해요" : m >= 60 ? `${m / 60}시간 뒤 시작해요` : `${m}분 뒤 시작해요`;
+const pushSupported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const standaloneApp = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const iOSDevice = () => /iPhone|iPad|iPod/.test(navigator.userAgent);
+let deviceSubscribed = false;
+
+function computeReminders() {
+  if (!S.settings.notify) return [];
+  const now = Date.now(), end = now + 6 * 864e5, out = [];
+  const ts = (d, hhmm) => new Date(`${d}T${hhmm}:00`).getTime();
+  const add = (key, at, title, body) => { if (at > now + 30e3 && at < end) out.push({ key, at, title, body }); };
+  for (const e of S.events) {
+    const m = effRemind(e, "ev"); if (m == null) continue;
+    const at = ts(e.date, e.start) - m * 60e3;
+    add(`e-${e.id}-${at}`, at, e.title, `${remLead(m)} · ${e.start}–${e.end}${e.memo ? " · " + e.memo : ""}`);
+  }
+  for (const [d, p] of Object.entries(S.plans)) for (const b of p.blocks || []) {
+    const tk = S.tasks.find(x => x.id === b.taskId); if (!tk || tk.done) continue;
+    const m = effRemind(tk, "tk"); if (m == null) continue;
+    const at = ts(d, b.start) - m * 60e3;
+    add(`t-${tk.id}-${at}`, at, `할 일 · ${tk.title}`, `${remLead(m)} · ${b.start}–${b.end}${tk.memo ? " · " + tk.memo : ""}`);
+  }
+  if (S.settings.wakeNotify) for (let i = 0; i < 7; i++) {
+    const d = addDays(today(), i), wi = wakeInfo(d), at = ts(d, fromMin(wi.wake));
+    add(`w-${d}-${at}`, at, `일어날 시간이에요 · ${fromMin(wi.wake)}`, wi.first ? `첫 일정 ${wi.first.start} ${wi.first.title} · ${wi.bf ? "아침 먹는 날" : "아침 건너뛰는 날"}` : "오늘은 고정 일정이 없어요");
+  }
+  return out.sort((a, b) => a.at - b.at).slice(0, 80);
+}
+let remSig = "", remT = null;
+function syncReminders(force) {
+  clearTimeout(remT);
+  remT = setTimeout(async () => {
+    if (!auth) return;
+    const list = computeReminders(), sig = JSON.stringify(list);
+    if (sig === remSig && !force) return;
+    try { await api("api/reminders", { method: "PUT", body: { reminders: list } }); remSig = sig; } catch {}
+  }, 1200);
+}
+function b64ToU8(b64) {
+  const pad = "=".repeat((4 - b64.length % 4) % 4), raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(raw, c => c.charCodeAt(0));
+}
+// ask=true면 권한을 물어봄 (버튼을 누른 직후에만)
+async function subscribeDevice(ask) {
+  if (!pushSupported()) return "unsupported";
+  let perm = Notification.permission;
+  if (perm === "default" && ask) perm = await Notification.requestPermission();
+  if (perm !== "granted") return perm;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) { const { publicKey } = await api("api/push"); sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(publicKey) }); }
+    await api("api/push", { method: "POST", body: { action: "subscribe", subscription: sub.toJSON() } });
+    deviceSubscribed = true;
+    return "granted";
+  } catch { return "error"; }
+}
+async function unsubscribeDevice() {
+  try {
+    if (!pushSupported()) return;
+    const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    if (sub && auth) await api("api/push", { method: "POST", body: { action: "unsubscribe", endpoint: sub.endpoint } });
+  } catch {}
+  deviceSubscribed = false;
+}
+const PUSH_FAIL = {
+  unsupported: () => iOSDevice() && !standaloneApp() ? "아이폰은 Safari에서 공유 → 홈 화면에 추가한 뒤, 홈 화면의 2-morrow 앱에서 켜야 알림이 와요 (iOS 16.4 이상)." : "이 브라우저는 알림을 지원하지 않아요.",
+  denied: () => "이 기기에서 알림이 차단돼 있어요. 휴대폰 설정 → 알림 → 2-morrow에서 허용해 주세요.",
+  default: () => "알림 권한을 허용해야 알림을 보낼 수 있어요.",
+  error: () => "알림 등록에 실패했어요. 잠시 뒤 다시 해 주세요."
+};
+function renderNotify() {
+  const on = !!S.settings.notify;
+  $("notifySwitch").setAttribute("aria-checked", String(on));
+  $("notifyOpts").hidden = !on; $("testPush").hidden = !on;
+  setRemindSel("sEvRemind", S.settings.eventRemind); setRemindSel("sTkRemind", S.settings.taskRemind);
+  $("wakeSwitch").setAttribute("aria-checked", String(on && !!S.settings.wakeNotify));
+  const perm = pushSupported() ? Notification.permission : "unsupported";
+  let help = "", needDevice = false;
+  if (!on) help = "켜면 일정·할 일 시작 전과 매일 기상 시간에 휴대폰으로 알림이 와요. 앱을 닫아 둬도 와요.";
+  else if (perm === "granted") help = deviceSubscribed ? "이 기기로 알림을 보내요. 앞으로 6일 치를 미리 예약해 두니, 일주일에 한 번은 앱을 열어 주세요." : "이 기기를 알림 받을 기기로 등록하는 중이에요…";
+  else { help = (PUSH_FAIL[perm] || PUSH_FAIL.error)(); needDevice = perm === "default"; }
+  $("pushHelp").textContent = help;
+  $("deviceOn").hidden = !needDevice;
+  $("wakeNote").textContent = !on ? "설정 → 모든 알림을 먼저 켜 주세요." : S.settings.wakeNotify ? "매일 계산된 기상 시간에 휴대폰 알림이 와요. 앱을 닫아 둬도 와요." : "꺼져 있어요.";
+}
+async function turnOnNotify() {
+  const r = await subscribeDevice(true);
+  if (r !== "granted") { renderNotify(); toast((PUSH_FAIL[r] || PUSH_FAIL.error)()); return false; }
+  S.settings.notify = true; save(); render(); syncReminders(true);
+  toast("알림을 켰어요");
+  return true;
+}
+$("notifySwitch").onclick = async () => {
+  if (S.settings.notify) { S.settings.notify = false; save(); render(); syncReminders(true); toast("모든 알림을 껐어요"); return; }
+  await turnOnNotify();
+};
+$("deviceOn").onclick = () => turnOnNotify();
+$("wakeSwitch").onclick = async () => {
+  if (!S.settings.notify) { S.settings.wakeNotify = true; if (!(await turnOnNotify())) return; }
+  else { S.settings.wakeNotify = !S.settings.wakeNotify; save(); render(); syncReminders(); }
+  toast(S.settings.wakeNotify ? "매일 기상 시간에 알림을 보내 드릴게요" : "기상 알림을 껐어요");
+};
+$("sEvRemind").onchange = () => { S.settings.eventRemind = readRemind("sEvRemind"); save(); render(); };
+$("sTkRemind").onchange = () => { S.settings.taskRemind = readRemind("sTkRemind"); save(); render(); };
+$("testPush").onclick = async () => {
+  if (!deviceSubscribed) { const r = await subscribeDevice(true); if (r !== "granted") { toast((PUSH_FAIL[r] || PUSH_FAIL.error)()); return; } }
+  try { const r = await api("api/push", { method: "POST", body: { action: "test" } }); toast(r.devices ? `기기 ${r.devices}대로 테스트 알림을 보냈어요` : "알림 받을 기기가 아직 없어요"); }
+  catch (e) { toast(e.code === "too_many" ? "테스트는 한 시간에 10번까지예요" : "보내지 못했어요"); }
+};
+
 /* ---------- 알람 ---------- */
 let audioCtx = null, armed = null, ringTimer = null, beepTimer = null;
 function beep() {
@@ -907,6 +1052,7 @@ document.querySelectorAll("#addSheet [data-pane]").forEach(b => b.onclick = () =
 function openAdd(pane, date) {
   setPane(pane || (tab === "tasks" ? "task" : "quick"));
   $("evDate").value = date || view;
+  setRemindSel("evRemind", S.settings.eventRemind); setRemindSel("tkRemind", S.settings.taskRemind);
   openSheet("addSheet");
   const first = document.querySelector(`#addSheet [data-panel="${pane || (tab === "tasks" ? "task" : "quick")}"] input`);
   if (first && window.matchMedia("(hover: hover)").matches) first.focus();
@@ -1163,12 +1309,12 @@ function renderTimeline() {
           <button class="tcheck" data-check="${esc(r.t.id)}" aria-pressed="${!!r.t.done}" aria-label="${r.t.done ? "완료 취소" : "완료"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           <button class="tbody" data-task="${esc(r.t.id)}">
           <span class="title">${esc(r.t.title)}</span>${r.t.memo ? `<span class="memo">${esc(r.t.memo)}</span>` : ""}
-          <span class="meta"><span class="chip c-task">할 일 · ${esc(p.by)}</span><span>${fromMin(r.s)}–${fromMin(r.e)}</span>${bad ? '<span class="chip c-conflict">일정과 겹침</span>' : ""}</span></button></div></div>`;
+          <span class="meta"><span class="chip c-task">할 일 · ${esc(p.by)}</span>${S.settings.notify && !r.t.done && effRemind(r.t, "tk") != null ? `<span class="chip c-bell">알림 ${remShort(effRemind(r.t, "tk"))}</span>` : ""}<span>${fromMin(r.s)}–${fromMin(r.e)}</span>${bad ? '<span class="chip c-conflict">일정과 겹침</span>' : ""}</span></button></div></div>`;
       } else {
         const e = r.ev, sud = e.kind === "sudden";
         html += `<div class="slot"><div class="t">${esc(e.start)}</div><button class="item ${sud ? "k-sudden" : "k-fixed"}" data-edit="${esc(e.id)}">
           <span class="title">${esc(e.title)}</span>${e.memo ? `<span class="memo">${esc(e.memo)}</span>` : ""}
-          <span class="meta"><span class="chip ${sud ? "c-sudden" : "c-fixed"}">${sud ? "급한 일정" : "고정"}</span>${e.changed ? `<span class="chip c-changed">변경됨</span><span>원래 ${esc(e.orig)}</span>` : ""}<span>${esc(e.start)}–${esc(e.end)}</span></span></button></div>`;
+          <span class="meta"><span class="chip ${sud ? "c-sudden" : "c-fixed"}">${sud ? "급한 일정" : "고정"}</span>${S.settings.notify && effRemind(e, "ev") != null ? `<span class="chip c-bell">알림 ${remShort(effRemind(e, "ev"))}</span>` : ""}${e.changed ? `<span class="chip c-changed">변경됨</span><span>원래 ${esc(e.orig)}</span>` : ""}<span>${esc(e.start)}–${esc(e.end)}</span></span></button></div>`;
       }
       lastEnd = Math.max(lastEnd ?? 0, r.e);
     }
@@ -1213,7 +1359,7 @@ function renderNow() {
     (next ? `<div><span class="now-label next">다음</span><b>${esc(next.title)}</b><span>${fromMin(next.s)} · ${left(next.s - nowM)}</span></div>` : "");
   box.hidden = false;
 }
-function render() { renderWeek(); renderNow(); renderAlarm(); renderTimeline(); renderTasks(); }
+function render() { renderWeek(); renderNow(); renderAlarm(); renderTimeline(); renderTasks(); renderNotify(); }
 
 /* ---------- 예시 ---------- */
 function loadSample() {
@@ -1274,7 +1420,7 @@ $("eventForm").onsubmit = e => {
   if (!title) { toast("일정 이름을 적어 주세요"); return; }
   if (!(toMin(en) > toMin(s))) { toast("끝나는 시간이 시작보다 늦어야 해요"); return; }
   const n = $("evWeekly").checked ? 4 : 1;
-  for (let i = 0; i < n; i++) S.events.push({ id: uid(), date: addDays(d, i * 7), title, start: s, end: en, kind: "fixed", memo: $("evMemo").value.trim() });
+  for (let i = 0; i < n; i++) S.events.push({ id: uid(), date: addDays(d, i * 7), title, start: s, end: en, kind: "fixed", memo: $("evMemo").value.trim(), remind: readRemind("evRemind") });
   const moved = replanIfNeeded(d, `새 일정 ‘${title}’`);
   view = d; $("evTitle").value = ""; $("evMemo").value = ""; $("evWeekly").checked = false;
   save(); closeSheet(); go("today");
@@ -1283,7 +1429,7 @@ $("eventForm").onsubmit = e => {
 $("taskForm").onsubmit = e => {
   e.preventDefault();
   const title = $("tkTitle").value.trim(); if (!title) { toast("할 일 이름을 적어 주세요"); return; }
-  S.tasks.push({ id: uid(), title, minutes: +$("tkMin").value, priority: +$("tkPri").value, due: $("tkDue").value || null, done: false, memo: $("tkMemo").value.trim(), createdAt: Date.now() });
+  S.tasks.push({ id: uid(), title, minutes: +$("tkMin").value, priority: +$("tkPri").value, due: $("tkDue").value || null, done: false, memo: $("tkMemo").value.trim(), remind: readRemind("tkRemind"), createdAt: Date.now() });
   $("tkTitle").value = ""; $("tkDue").value = ""; $("tkMemo").value = "";
   save(); closeSheet(); render();
   if (S.settings.autoPlan) autoPlan(); else toast("할 일을 추가했어요");
@@ -1308,7 +1454,7 @@ function setDone(id, done) {
 let editing = null;
 function openEventEdit(id) {
   editing = S.events.find(x => x.id === id); if (!editing) return;
-  $("shTitle").value = editing.title; $("shMemo").value = editing.memo || ""; $("shDate").value = editing.date; $("shStart").value = editing.start; $("shEnd").value = editing.end;
+  $("shTitle").value = editing.title; $("shMemo").value = editing.memo || ""; setRemindSel("shRemind", effRemind(editing, "ev")); $("shDate").value = editing.date; $("shStart").value = editing.start; $("shEnd").value = editing.end;
   $("shNote").textContent = "시간을 바꾸면 ‘변경됨’으로 표시되고, 겹치는 할 일은 자동으로 옮겨져요.";
   openSheet("eventSheet");
 }
@@ -1320,7 +1466,7 @@ $("sheetForm").onsubmit = e => {
   const moved = editing.start !== s || editing.end !== en || editing.date !== d;
   if (moved && !editing.changed) { editing.orig = `${editing.date === d ? "" : editing.date.slice(5).replace("-","/") + " "}${editing.start}–${editing.end}`; editing.changed = true; }
   const memoChanged = (editing.memo || "") !== $("shMemo").value.trim();
-  Object.assign(editing, { title: $("shTitle").value.trim() || editing.title, start: s, end: en, date: d, memo: $("shMemo").value.trim() });
+  Object.assign(editing, { title: $("shTitle").value.trim() || editing.title, start: s, end: en, date: d, memo: $("shMemo").value.trim(), remind: readRemind("shRemind") });
   const n = replanIfNeeded(d, `바뀐 일정 ‘${editing.title}’`);
   if (oldDate !== d && S.plans[oldDate]) replanIfNeeded(oldDate, "일정 변경");
   editing = null; closeSheet(); view = d; save(); render();
@@ -1338,14 +1484,14 @@ function openTaskEdit(id) {
   editingTask = S.tasks.find(x => x.id === id); if (!editingTask) return;
   $("teTitle").value = editingTask.title; $("teMin").value = String(editingTask.minutes);
   if ($("teMin").value !== String(editingTask.minutes)) { const o = new Option(dur(editingTask.minutes), editingTask.minutes); $("teMin").add(o); $("teMin").value = String(editingTask.minutes); }
-  $("tePri").value = String(editingTask.priority); $("teDue").value = editingTask.due || ""; $("teMemo").value = editingTask.memo || "";
+  $("tePri").value = String(editingTask.priority); $("teDue").value = editingTask.due || ""; $("teMemo").value = editingTask.memo || ""; setRemindSel("teRemind", effRemind(editingTask, "tk"));
   openSheet("taskSheet");
 }
 $("taskEditForm").onsubmit = e => {
   e.preventDefault(); if (!editingTask) return;
   const changedLen = editingTask.minutes !== +$("teMin").value;
   if (changedLen) { const id = editingTask.id, t0 = today(); for (const [k, p] of Object.entries(S.plans)) if (k >= t0) p.blocks = (p.blocks||[]).filter(b => b.taskId !== id); }
-  Object.assign(editingTask, { title: $("teTitle").value.trim() || editingTask.title, minutes: +$("teMin").value, priority: +$("tePri").value, due: $("teDue").value || null, memo: $("teMemo").value.trim() });
+  Object.assign(editingTask, { title: $("teTitle").value.trim() || editingTask.title, minutes: +$("teMin").value, priority: +$("tePri").value, due: $("teDue").value || null, memo: $("teMemo").value.trim(), remind: readRemind("teRemind") });
   editingTask = null; closeSheet(); save(); render(); toast("저장했어요");
   if (changedLen) autoPlan();
 };
@@ -1427,6 +1573,7 @@ async function enterApp(isNew) {
   if (auth.username === DEMO.username && !S.events.length && !S.tasks.length) loadSample();
   lastDay = today();
   autoPlan();
+  if (S.settings.notify) subscribeDevice(false).then(() => { renderNotify(); syncReminders(true); });
   if (isNew) toast(`${auth.username} 님, 환영해요. + 버튼으로 할 일부터 추가해 보세요.`);
 }
 function logout(msg) {
@@ -1435,7 +1582,7 @@ function logout(msg) {
   $("appView").hidden = true; $("authView").hidden = false; setMode("login");
   if (msg) $("authErr").textContent = msg;
 }
-$("logoutBtn").onclick = async () => { if (dirty) await pushToServer(); logout(); };
+$("logoutBtn").onclick = async () => { if (dirty) await pushToServer(); await unsubscribeDevice(); logout(); };
 
 /* ---------- 시작 ---------- */
 (function boot() {
@@ -1447,7 +1594,7 @@ function onNewDayCheck() {
   if (lastDay !== today()) { if (view === lastDay) view = today(); lastDay = today(); render(); autoPlan(); }
 }
 setInterval(() => { if (!auth) return; onNewDayCheck(); if (view === today()) { renderNow(); renderTimeline(); } }, 60000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && auth) { checkAlarm(); onNewDayCheck(); render(); autoPlan(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && auth) { checkAlarm(); onNewDayCheck(); render(); autoPlan(); syncReminders(); } });
 
 /* PWA */
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
