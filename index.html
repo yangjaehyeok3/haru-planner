@@ -1004,7 +1004,7 @@ $("calTitle").onclick = () => {
 $("calPicker").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.py) { pickYear += +b.dataset.py; renderPicker(); }
-  else if (b.dataset.mode === "year") { yearBase = pickYear - (pickYear % 12); setCalMode("year"); renderPicker(); }
+  else if (b.dataset.mode === "year") { yearBase = pickYear - 5; setCalMode("year"); renderPicker(); }
   else if (b.dataset.yb) { yearBase += +b.dataset.yb; renderPicker(); }
   else if (b.dataset.pyr) { pickYear = +b.dataset.pyr; setCalMode("month"); renderPicker(); }
   else if (b.dataset.pm) {
