@@ -186,6 +186,16 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--sunk);border-radius:12px;padding:4px;gap:4px}
 .seg button{border:0;background:transparent;color:var(--muted);min-height:38px;padding:6px}
 .seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.appbar h1 small.sub{color:var(--muted);font-weight:500;margin-top:2px}
+.cnt{font-family:var(--font-mono);font-size:12px;color:var(--muted);margin-left:2px}
+.quick-add{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.quick-add .btn-task{min-height:46px}
+.groups{display:grid;gap:18px}
+.group{display:grid;gap:8px}
+.group h3{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em;display:flex;gap:6px;align-items:center;margin:0 2px}
+.group h3 span{font-family:var(--font-mono);font-weight:600}
+.group>.hint{margin:-4px 2px 0}
+.when{font-weight:700;color:var(--ink)}
 .tasks{display:grid;gap:8px;list-style:none;padding:0;margin:0}
 .tasks li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
 .tasks li.done .tt{text-decoration:line-through;color:var(--muted)}
@@ -321,15 +331,20 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
   <!-- 할 일 -->
   <section id="view-tasks" data-view hidden>
     <header class="appbar">
-      <div class="appbar-top"><h1>할 일</h1><span class="status" id="taskCount"></span></div>
+      <div class="appbar-top"><h1>할 일<small class="sub">날짜와 상관없이 해야 할 일 · 언제 할지는 AI가 정해요</small></h1></div>
       <div class="seg">
-        <button id="fOpen" aria-pressed="true">남은 일</button>
-        <button id="fDone" aria-pressed="false">완료</button>
+        <button id="fOpen" aria-pressed="true">남은 일 <span class="cnt" id="cntOpen"></span></button>
+        <button id="fDone" aria-pressed="false">완료 <span class="cnt" id="cntDone"></span></button>
       </div>
     </header>
     <div class="content">
-      <ul class="tasks" id="taskList"></ul>
-      <button class="btn-task btn-block" id="addTaskBtn">할 일 추가</button>
+      <form class="quick-add" id="quickTask">
+        <input id="qtTitle" placeholder="할 일 빠르게 추가" autocomplete="off" enterkeyhint="done" aria-label="새 할 일">
+        <button type="submit" class="btn-task">추가</button>
+        <button type="button" class="btn-ghost btn-sm" id="qtMore">자세히</button>
+      </form>
+      <p class="hint" id="qtHint">제목만 쓰면 1시간·보통 중요도로 추가하고, AI가 빈 시간에 넣어요.</p>
+      <div id="taskGroups" class="groups"></div>
     </div>
   </section>
 
@@ -884,7 +899,14 @@ function openAdd(pane, date) {
   if (first && window.matchMedia("(hover: hover)").matches) first.focus();
 }
 $("addBtn").onclick = () => openAdd();
-$("addTaskBtn").onclick = () => openAdd("task");
+$("qtMore").onclick = () => { $("tkTitle").value = $("qtTitle").value; openAdd("task"); };
+$("quickTask").onsubmit = e => {
+  e.preventDefault();
+  const title = $("qtTitle").value.trim(); if (!title) { $("qtTitle").focus(); return; }
+  S.tasks.push({ id: uid(), title, minutes: 60, priority: 2, due: null, done: false, memo: "", createdAt: Date.now() });
+  $("qtTitle").value = ""; save(); render();
+  if (S.settings.autoPlan) autoPlan(); else toast("할 일을 추가했어요");
+};
 
 /* ---------- 렌더 ---------- */
 // 날짜 줄: 오늘이 맨 왼쪽. 옆으로 밀어서 넘기고, 화살표는 하루씩 이동
@@ -990,29 +1012,59 @@ function renderAlarm() {
   $("armHint").textContent = isArmed ? "앱을 열어 둔 동안 울려요. 시계 앱에도 같은 시간을 맞춰 두세요." : "웹앱 알람은 앱을 열어 둔 동안에만 울려요.";
 }
 
+function dday(due) {
+  const n = Math.round((new Date(due + "T00:00") - new Date(today() + "T00:00")) / 864e5);
+  return n === 0 ? "오늘 마감" : n > 0 ? `마감 D-${n}` : `마감 ${-n}일 지남`;
+}
+const shortDate = d => { const dt = new Date(d + "T00:00"); return `${dt.getMonth()+1}/${dt.getDate()} (${WD[dt.getDay()]})`; };
+function taskItem(t, when) {
+  const PL = {1:"높음",2:"보통",3:"낮음"};
+  const late = !t.done && overdue(t);
+  return `<li class="${t.done ? "done" : ""}">
+    <label class="check"><input type="checkbox" data-done="${esc(t.id)}" ${t.done ? "checked" : ""} aria-label="${t.done ? "완료 취소" : "완료"}"></label>
+    <button class="open" data-task="${esc(t.id)}"><span class="tt">${esc(t.title)}</span>${t.memo ? `<span class="memo">${esc(t.memo)}</span>` : ""}
+      <span class="tm">${when ? `<span class="when">${esc(when)}</span>` : ""}<span class="chip c-p${t.priority}">${PL[t.priority]}</span><span>${dur(t.minutes)}</span>${t.due && !t.done ? `<span ${late ? 'class="unsched"' : ""}>${dday(t.due)}</span>` : ""}</span></button>
+    <span></span></li>`;
+}
 function renderTasks() {
-  const uns = new Set(S.plans[today()]?.unscheduled || []);
-  $("taskCount").textContent = `${S.tasks.filter(t=>!t.done).length}개 남음`;
+  const t0 = today(), t1 = addDays(t0, 1);
+  const open = S.tasks.filter(t => !t.done), done = S.tasks.filter(t => t.done);
+  $("cntOpen").textContent = open.length || ""; $("cntDone").textContent = done.length || "";
   $("fOpen").setAttribute("aria-pressed", String(taskFilter === "open"));
   $("fDone").setAttribute("aria-pressed", String(taskFilter === "done"));
-  const items = S.tasks.filter(t => taskFilter === "done" ? t.done : !t.done)
-    .sort((a,b) => a.priority - b.priority || (a.due||"9999").localeCompare(b.due||"9999"));
-  const list = $("taskList");
-  if (!items.length) {
-    list.innerHTML = `<li style="grid-template-columns:1fr;text-align:center;color:var(--muted)">${taskFilter === "done" ? "아직 끝낸 일이 없어요." : "남은 할 일이 없어요. 아래 버튼으로 추가해 보세요."}</li>`;
-    return;
+  $("quickTask").hidden = $("qtHint").hidden = taskFilter !== "open";
+  const box = $("taskGroups");
+  const group = (title, note, items) => items.length ? `<section class="group"><h3>${esc(title)} <span>${items.length}</span></h3>${note ? `<p class="hint">${note}</p>` : ""}<ul class="tasks">${items.join("")}</ul></section>` : "";
+
+  if (taskFilter === "open") {
+    if (!open.length) { box.innerHTML = `<div class="empty"><strong>남은 할 일이 없어요</strong><span>위 칸에 할 일을 적으면 AI가 빈 시간에 넣어 줘요.</span></div>`; return; }
+    const g = { late: [], today: [], tomorrow: [], later: [], none: [] };
+    for (const t of sortTasks(open.slice())) {
+      const ns = nextSlot(t.id);
+      const when = ns ? (ns.d === t0 ? `오늘 ${ns.b.start}–${ns.b.end}` : ns.d === t1 ? `내일 ${ns.b.start}` : `${shortDate(ns.d)} ${ns.b.start}`) : "";
+      const key = overdue(t) ? "late" : !ns ? "none" : ns.d === t0 ? "today" : ns.d === t1 ? "tomorrow" : "later";
+      g[key].push({ t, ns, html: taskItem(t, when || (key === "late" ? "시간 미정" : "")) });
+    }
+    const byTime = arr => arr.sort((a, b) => (a.ns.d + a.ns.b.start).localeCompare(b.ns.d + b.ns.b.start)).map(x => x.html);
+    const noneNote = S.settings.autoPlan ? "오늘·내일 빈 시간이 부족해 자리를 기다리는 중이에요. 일정이 비면 자동으로 들어가요." : "자동 배치가 꺼져 있어요. 오늘 탭의 전체 다시 짜기로 넣을 수 있어요.";
+    box.innerHTML =
+      group("마감 지남", "가장 먼저 배치돼요.", g.late.map(x => x.html)) +
+      group("오늘", "", byTime(g.today)) +
+      group("내일", "", byTime(g.tomorrow)) +
+      group("이후", "", byTime(g.later)) +
+      group("아직 시간 안 정해짐", noneNote, g.none.map(x => x.html));
+  } else {
+    if (!done.length) { box.innerHTML = `<div class="empty"><strong>아직 끝낸 일이 없어요</strong><span>할 일을 체크하면 끝낸 날짜별로 여기에 모여요.</span></div>`; return; }
+    const groups = new Map();
+    for (const t of done.slice().sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0))) {
+      const d = t.doneAt ? ds(new Date(t.doneAt)) : "";
+      const label = !d ? "이전에 완료" : d === t0 ? "오늘 완료" : d === addDays(t0, -1) ? "어제 완료" : `${dayLabel(d).split(" · ")[0]} 완료`;
+      const time = t.doneAt ? fromMin(new Date(t.doneAt).getHours() * 60 + new Date(t.doneAt).getMinutes()) : "";
+      if (!groups.has(label)) groups.set(label, []);
+      groups.get(label).push(taskItem(t, time ? `${time} 완료` : ""));
+    }
+    box.innerHTML = [...groups].map(([label, items]) => group(label, "", items)).join("") + `<p class="hint" style="text-align:center">체크를 풀면 다시 남은 일로 돌아가요.</p>`;
   }
-  const PL = {1:"높음",2:"보통",3:"낮음"};
-  list.innerHTML = items.map(t => {
-    const late = overdue(t) && !t.done;
-    const ns = !t.done && nextSlot(t.id);
-    const where = ns ? `<span>· ${esc(relDay(ns.d) || ns.d.slice(5).replace("-","/"))} ${esc(ns.b.start)}</span>` : (!t.done && uns.has(t.id)) ? `<span class="unsched">· 자리 부족</span>` : "";
-    return `<li class="${t.done ? "done" : ""}">
-      <label class="check"><input type="checkbox" data-done="${esc(t.id)}" ${t.done ? "checked" : ""} aria-label="완료"></label>
-      <button class="open" data-task="${esc(t.id)}"><span class="tt">${esc(t.title)}</span>${t.memo ? `<span class="memo">${esc(t.memo)}</span>` : ""}
-        <span class="tm"><span class="chip c-p${t.priority}">${PL[t.priority]}</span><span>${dur(t.minutes)}</span>${t.due ? `<span ${late ? 'class="unsched"' : ""}>마감 ${esc(t.due.slice(5).replace("-","/"))}</span>` : ""}${where}</span></button>
-      <span></span></li>`;
-  }).join("");
 }
 $("fOpen").onclick = () => { taskFilter = "open"; renderTasks(); };
 $("fDone").onclick = () => { taskFilter = "done"; renderTasks(); };
@@ -1164,21 +1216,21 @@ $("eventForm").onsubmit = e => {
 $("taskForm").onsubmit = e => {
   e.preventDefault();
   const title = $("tkTitle").value.trim(); if (!title) { toast("할 일 이름을 적어 주세요"); return; }
-  S.tasks.push({ id: uid(), title, minutes: +$("tkMin").value, priority: +$("tkPri").value, due: $("tkDue").value || null, done: false, memo: $("tkMemo").value.trim() });
+  S.tasks.push({ id: uid(), title, minutes: +$("tkMin").value, priority: +$("tkPri").value, due: $("tkDue").value || null, done: false, memo: $("tkMemo").value.trim(), createdAt: Date.now() });
   $("tkTitle").value = ""; $("tkDue").value = ""; $("tkMemo").value = "";
   save(); closeSheet(); render();
   if (S.settings.autoPlan) autoPlan(); else toast("할 일을 추가했어요");
 };
 
-$("taskList").onclick = e => { const b = e.target.closest("[data-task]"); if (b) openTaskEdit(b.dataset.task); };
-$("taskList").onchange = e => {
+$("taskGroups").onclick = e => { const b = e.target.closest("[data-task]"); if (b) openTaskEdit(b.dataset.task); };
+$("taskGroups").onchange = e => {
   const cb = e.target.closest("[data-done]");
   if (cb) setDone(cb.dataset.done, cb.checked);
 };
 
 function setDone(id, done) {
   const t = S.tasks.find(x => x.id === id); if (!t) return;
-  t.done = done;
+  t.done = done; t.doneAt = done ? Date.now() : null;
   if (done) dropFuture(id);
   save(); render();
   if (done) toast("완료했어요", { label: "되돌리기", run: () => setDone(id, false) });
