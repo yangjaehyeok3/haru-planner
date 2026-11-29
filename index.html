@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>하루 플래너</title>
+<title>2-morrow</title>
 <meta name="description" content="할 일과 급한 일정을 AI가 하루에 배치하고, 아침식사 여부에 맞춰 기상 시간을 계산해요.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="하루">
+<meta name="apple-mobile-web-app-title" content="2-morrow">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#EEF1F6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#10141D" media="(prefers-color-scheme: dark)">
@@ -150,17 +150,55 @@ details.settings>div{display:grid;gap:10px;margin-top:12px}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}.switch::after{transition:none}}
 .install{background:var(--fixed-soft);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px}
 input,select{font-size:16px} /* iOS 확대 방지 */
+/* 로그인 화면 */
+.auth{min-height:calc(100vh - 80px);display:grid;place-items:center;padding-block:24px}
+.auth-card{width:100%;max-width:380px;display:grid;gap:18px}
+.brand{display:grid;gap:6px;justify-items:start}
+.brand-mark{width:56px;height:56px;border-radius:14px}
+.brand h1{font-size:34px;letter-spacing:-.03em}
+.brand p{margin:0;color:var(--muted);font-size:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--sunk);border-radius:10px;padding:4px;gap:4px}
+.tabs button{border:0;background:transparent;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.err{color:var(--danger);font-size:13px;margin:0;min-height:1.2em}
+.demo{border:1px dashed var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;font-size:13px;color:var(--muted)}
+.demo code{font-family:var(--font-mono);color:var(--ink);background:var(--sunk);padding:1px 6px;border-radius:5px}
+.who{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.who b{color:var(--ink)}
 </style>
 </head>
 <body>
 
-<div class="wrap">
+<main class="auth" id="authView">
+  <form class="auth-card panel" id="authForm" novalidate>
+    <div class="brand">
+      <img class="brand-mark" src="icons/icon-192.png" alt="">
+      <h1>2-morrow</h1>
+      <p>내일 아침까지 알아서 짜 주는 AI 일정 플래너</p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabLogin" aria-selected="true">로그인</button>
+      <button type="button" role="tab" id="tabSignup" aria-selected="false">회원가입</button>
+    </div>
+    <label>아이디<input id="authUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="영문 소문자·숫자 3~20자" required></label>
+    <label>비밀번호<input id="authPass" type="password" autocomplete="current-password" placeholder="6자 이상" required></label>
+    <p class="err" id="authErr" role="alert"></p>
+    <button class="btn-dawn" type="submit" id="authSubmit">로그인</button>
+    <div class="demo">
+      <span>체험용 예시 계정 · 아이디 <code>demo</code> 비밀번호 <code>2morrow!</code></span>
+      <button type="button" id="demoLogin" class="btn-sm">예시 계정으로 들어가기</button>
+    </div>
+  </form>
+</main>
+
+<div class="wrap" id="appView" hidden>
   <div class="install" id="installTip" hidden>
     <span>아이폰에서 앱처럼 쓰려면 Safari 아래쪽 <b>공유 버튼</b> → <b>홈 화면에 추가</b>를 눌러 주세요.</span>
     <button class="btn-ghost btn-sm" id="installClose" aria-label="닫기">닫기</button>
   </div>
   <header class="top">
-    <h1>하루 플래너<small>할 일 · 바뀐 일정 · 급한 일정을 AI가 하루에 맞춰 배치해요</small></h1>
+    <h1>2-morrow<small>할 일 · 바뀐 일정 · 급한 일정을 AI가 하루에 맞춰 배치해요</small></h1>
+    <div class="who"><span><b id="whoName"></b> 님</span><button class="btn-ghost btn-sm" id="logoutBtn">로그아웃</button></div>
     <div class="datebar">
       <button class="btn-sm" id="prevDay" aria-label="전날">‹</button>
       <button class="btn-sm" id="todayBtn">오늘</button>
@@ -318,7 +356,10 @@ const DEFAULT = () => ({
 });
 let S = DEFAULT();
 let view = today();
-const LS_KEY = "haru-planner-v1";
+const OLD_LS_KEY = "haru-planner-v1"; // 로그인 기능 전 데이터
+const TOKEN_KEY = "2morrow-auth";
+let auth = null; // {token, username}
+const lsKey = () => "2morrow-data:" + (auth?.username || "");
 
 function normalize(x) {
   const d = DEFAULT();
@@ -333,24 +374,40 @@ function normalize(x) {
   };
 }
 
-/* ---------- 저장 (이 기기) ---------- */
-function lsRead() { try { const r = localStorage.getItem(LS_KEY); return r ? JSON.parse(r) : null; } catch { return null; } }
-function save() {
-  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); $("syncStatus").textContent = "이 기기에 저장됨"; }
-  catch { $("syncStatus").textContent = "저장 공간을 쓸 수 없어요 · 창을 닫으면 사라져요"; }
-}
-
-/* ---------- AI (서버 /api/ai → Gemini) ---------- */
-async function callAI(body) {
-  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 60000);
+/* ---------- 서버 요청 ---------- */
+async function api(path, { method = "GET", body, timeout = 20000 } = {}) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeout);
   try {
-    const r = await fetch("api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal });
+    const headers = { "Content-Type": "application/json" };
+    if (auth?.token) headers.Authorization = "Bearer " + auth.token;
+    const r = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: ctl.signal });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw { code: j.error || "http_" + r.status };
+    if (r.status === 401 && auth && path !== "api/auth") { logout("로그인이 만료됐어요. 다시 로그인해 주세요."); }
+    if (!r.ok) throw { code: j.error || "http_" + r.status, status: r.status };
     return j;
   } catch (e) { throw e?.code ? e : { code: navigator.onLine ? "network" : "offline" }; }
   finally { clearTimeout(t); }
 }
+
+/* ---------- 저장 (이 기기 + 내 계정) ---------- */
+let syncT = null, syncing = false, dirty = false;
+function lsRead(key) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : null; } catch { return null; } }
+function save() {
+  try { localStorage.setItem(lsKey(), JSON.stringify(S)); } catch {}
+  dirty = true; $("syncStatus").textContent = "저장 중…";
+  clearTimeout(syncT); syncT = setTimeout(pushToServer, 800);
+}
+async function pushToServer() {
+  if (!auth || syncing) { if (syncing) { clearTimeout(syncT); syncT = setTimeout(pushToServer, 800); } return; }
+  syncing = true; dirty = false;
+  try { await api("api/data", { method: "PUT", body: { state: S } }); if (!dirty) $("syncStatus").textContent = "내 계정에 저장됨 · 다른 기기에서 로그인해도 그대로예요"; }
+  catch (e) { dirty = true; $("syncStatus").textContent = e.code === "offline" ? "오프라인 · 이 기기에 저장해 두고 연결되면 올려요" : "계정 저장 실패 · 이 기기에는 저장됐어요"; }
+  finally { syncing = false; }
+}
+window.addEventListener("online", () => { if (dirty) pushToServer(); });
+
+/* ---------- AI (서버 /api/ai) ---------- */
+const callAI = body => api("api/ai", { method: "POST", body, timeout: 60000 });
 const aiErrorText = code => ({ rate_limited: "AI 사용량이 잠시 많아요.", no_key: "서버에 AI 키가 아직 설정되지 않았어요.", bad_key: "서버의 AI 키가 올바르지 않아요.",   offline: "오프라인이에요.", refused: "AI가 이 요청은 처리하지 않았어요." }[code] || "AI 응답을 못 받았어요.");
 
 /* ---------- 계산 ---------- */
@@ -739,10 +796,77 @@ $("resetAll").onclick = () => { $("resetConfirm").hidden = false; };
 $("resetNo").onclick = () => { $("resetConfirm").hidden = true; };
 $("resetYes").onclick = () => { S = DEFAULT(); $("resetConfirm").hidden = true; save(); renderSettings(); render(); toast("모든 데이터를 지웠어요"); };
 
+/* ---------- 로그인 ---------- */
+const DEMO = { username: "demo", password: "2morrow!" };
+let mode = "login";
+const AUTH_ERR = { bad_username: "아이디는 영문 소문자, 숫자, _ 로 3~20자예요.", bad_password: "비밀번호는 6자 이상이에요.", wrong: "아이디 또는 비밀번호가 맞지 않아요.",
+  taken: "이미 있는 아이디예요. 다른 아이디를 써 주세요.", too_many: "시도가 너무 많아요. 잠시 뒤에 다시 해 주세요.", offline: "인터넷 연결을 확인해 주세요." };
+function setMode(m) {
+  mode = m;
+  $("tabLogin").setAttribute("aria-selected", String(m === "login"));
+  $("tabSignup").setAttribute("aria-selected", String(m === "signup"));
+  $("authSubmit").textContent = m === "login" ? "로그인" : "가입하고 시작하기";
+  $("authPass").autocomplete = m === "login" ? "current-password" : "new-password";
+  $("authErr").textContent = "";
+}
+$("tabLogin").onclick = () => setMode("login");
+$("tabSignup").onclick = () => setMode("signup");
+
+async function doAuth(action, username, password) {
+  const btn = $("authSubmit"); btn.disabled = true; $("demoLogin").disabled = true;
+  $("authErr").textContent = "";
+  try {
+    const r = await api("api/auth", { method: "POST", body: { action, username, password } });
+    auth = { token: r.token, username: r.username };
+    try { localStorage.setItem(TOKEN_KEY, JSON.stringify(auth)); } catch {}
+    $("authPass").value = "";
+    await enterApp(action === "signup");
+  } catch (e) { $("authErr").textContent = AUTH_ERR[e.code] || "로그인하지 못했어요. 잠시 뒤에 다시 해 주세요."; }
+  finally { btn.disabled = false; $("demoLogin").disabled = false; }
+}
+$("authForm").onsubmit = e => {
+  e.preventDefault();
+  const u = $("authUser").value.trim().toLowerCase(), p = $("authPass").value;
+  if (!/^[a-z0-9_]{3,20}$/.test(u)) { $("authErr").textContent = AUTH_ERR.bad_username; return; }
+  if (p.length < 6) { $("authErr").textContent = AUTH_ERR.bad_password; return; }
+  doAuth(mode, u, p);
+};
+$("demoLogin").onclick = () => { setMode("login"); $("authUser").value = DEMO.username; $("authPass").value = DEMO.password; doAuth("login", DEMO.username, DEMO.password); };
+
+async function enterApp(isNew) {
+  $("whoName").textContent = auth.username;
+  const cached = lsRead(lsKey());
+  S = normalize(cached);
+  let fromServer = null, reachable = true;
+  try { fromServer = (await api("api/data")).state; } catch (e) { reachable = false; }
+  if (!auth) return; // 도중에 로그아웃됨
+  if (fromServer) S = normalize(fromServer);
+  else if (reachable) {
+    // 계정에 아직 데이터가 없음: 로그인 기능 전 이 기기 데이터가 있으면 옮겨 옴
+    const old = !cached && lsRead(OLD_LS_KEY);
+    if (old) { S = normalize(old); try { localStorage.removeItem(OLD_LS_KEY); } catch {} }
+    if (S.events.length || S.tasks.length) save();
+  }
+  view = today();
+  $("authView").hidden = true; $("appView").hidden = false;
+  renderSettings(); render();
+  $("syncStatus").textContent = reachable ? "내 계정에 저장됨 · 다른 기기에서 로그인해도 그대로예요" : "오프라인 · 이 기기에 저장된 내용을 보여 줘요";
+  if (auth.username === DEMO.username && !S.events.length && !S.tasks.length) loadSample();
+  if (isNew) toast(`${auth.username} 님, 환영해요. 할 일부터 추가해 보세요.`);
+}
+function logout(msg) {
+  auth = null; S = DEFAULT();
+  try { localStorage.removeItem(TOKEN_KEY); } catch {}
+  $("appView").hidden = true; $("authView").hidden = false; setMode("login");
+  if (msg) $("authErr").textContent = msg;
+}
+$("logoutBtn").onclick = async () => { if (dirty) await pushToServer(); logout(); };
+
 /* ---------- 시작 ---------- */
-const local = lsRead(); if (local) S = normalize(local);
-renderSettings(); render();
-$("syncStatus").textContent = "이 기기에 저장돼요 · 로그인 없이 바로 써요";
+(function boot() {
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); } catch {}
+  if (saved?.token && saved?.username) { auth = saved; enterApp(false); }
+})();
 setInterval(() => { if (view === today()) renderTimeline(); }, 60000);
 // 앱으로 다시 돌아오면 날짜가 바뀌었을 수 있으니 새로 그림
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { checkAlarm(); render(); } });

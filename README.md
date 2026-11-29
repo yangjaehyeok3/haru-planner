@@ -1,4 +1,4 @@
-# 하루 플래너
+# 2-morrow
 
 할 일, 바뀐 일정, 갑자기 생긴 일정을 관리하고 AI가 하루 타임라인에 자동 배치해 주는 웹앱입니다.
 아침식사 여부에 따라 기상 알람 시간을 자동으로 계산합니다.
@@ -10,11 +10,16 @@
 - **바뀐 일정**: 일정 시간을 수정하면 '변경됨'으로 표시하고 겹친 할 일을 옮깁니다.
 - **아이폰 앱처럼 사용 (PWA)**: Safari → 공유 → 홈 화면에 추가.
 
+## 로그인
+- 회원가입 / 로그인 후 일정 데이터가 계정에 저장되어 다른 기기에서도 그대로 보입니다.
+- 체험용 예시 계정: 아이디 `demo` / 비밀번호 `2morrow!` (누구나 쓰는 공용 계정)
+
 ## 구조
-- `index.html` — 앱 화면 (데이터는 기기의 localStorage에 저장)
+- `index.html` — 앱 화면 (로그인, 기기 캐시 + 계정 동기화)
+- `api/auth.js` — 회원가입 · 로그인 (scrypt 비밀번호 해시, HMAC 서명 토큰)
+- `api/data.js` — 계정별 일정 데이터 저장 · 불러오기 (Upstash Redis)
 - `api/ai.js` — Vercel 서버리스 함수. `GROQ_API_KEY` 또는 `GEMINI_API_KEY` 환경 변수로 무료 AI API 호출
 - `manifest.webmanifest`, `sw.js`, `icons/` — PWA 설정
 
 ## 배포
-- **GitHub Pages**: 화면만 동작하고, AI 대신 규칙 기반 자동 배치가 쓰입니다.
-- **Vercel**: 이 저장소를 가져오고 `GROQ_API_KEY`(또는 `GEMINI_API_KEY`)를 환경 변수로 넣으면 AI 기능까지 동작합니다.
+- **Vercel**: 이 저장소를 가져오고 Upstash Redis를 연결한 뒤 `AUTH_SECRET`과 `GROQ_API_KEY`(또는 `GEMINI_API_KEY`)를 환경 변수로 넣으면 AI 기능까지 동작합니다.

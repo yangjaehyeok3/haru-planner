@@ -1,6 +1,6 @@
 {
-  "name": "하루 플래너",
-  "short_name": "하루",
+  "name": "2-morrow",
+  "short_name": "2-morrow",
   "description": "할 일과 급한 일정을 AI가 하루에 배치하고, 아침식사 여부에 맞춰 기상 시간을 계산해요.",
   "start_url": "./",
   "scope": "./",

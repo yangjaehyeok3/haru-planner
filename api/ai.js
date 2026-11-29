@@ -1,3 +1,5 @@
+import { readToken, allow } from "./_lib.js";
+
 // Vercel 서버리스 함수: 브라우저는 일정 데이터만 보내고, 프롬프트와 API 키는 서버에만 있습니다.
 // 무료 AI API: Groq(GROQ_API_KEY) 또는 Google Gemini(GEMINI_API_KEY)
 const MODELS = (process.env.GEMINI_MODEL || "gemini-flash-latest,gemini-2.5-flash").split(",").map(s => s.trim()).filter(Boolean);
@@ -90,6 +92,9 @@ async function gemini(prompt) {
 
 export default async function handler(req, res) {
   if (req.method !== "POST") { res.status(405).json({ error: "POST만 받아요" }); return; }
+  const user = readToken(req);
+  if (!user) { res.status(401).json({ error: "login_required" }); return; }
+  try { if (!(await allow(`rl:ai:${user}:${new Date().toISOString().slice(0, 10)}`, 150, 86400))) { res.status(429).json({ error: "rate_limited" }); return; } } catch {}
   if (!process.env.GROQ_API_KEY && !process.env.GEMINI_API_KEY) { res.status(503).json({ error: "no_key" }); return; }
   const body = typeof req.body === "string" ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : (req.body || {});
   const kind = body.kind;
