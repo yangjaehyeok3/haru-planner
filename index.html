@@ -64,7 +64,7 @@ input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);b
 input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--task);padding:0;flex:none}
 label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;display:grid;gap:5px}
 .btn-dawn{background:var(--dawn);border-color:var(--dawn);color:#fff}
-.btn-task{background:var(--task);border-color:var(--task);color:#fff}
+.btn-task{background:var(--task);border-color:var(--task);color:var(--surface)}
 .btn-ghost{background:transparent;border-color:transparent;color:var(--muted)}
 .btn-danger{color:var(--danger)}
 .btn-block{width:100%}
@@ -409,7 +409,7 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
       </div>
       <label>메모 (선택)<textarea id="evMemo" maxlength="500" placeholder="장소, 준비물, 링크, 기억할 것…"></textarea></label>
       <label style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);font-weight:500"><input type="checkbox" id="evWeekly"> 매주 같은 요일 반복 (4주)</label>
-      <button class="btn-block" type="submit" style="background:var(--fixed);border-color:var(--fixed);color:#fff">일정 추가</button>
+      <button class="btn-block" type="submit" style="background:var(--fixed);border-color:var(--fixed);color:var(--surface)">일정 추가</button>
     </form>
     <form id="taskForm" data-panel="task" hidden style="display:grid;gap:12px">
       <input id="tkTitle" placeholder="과제, 공부, 장보기…" required>
