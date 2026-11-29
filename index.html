@@ -82,6 +82,28 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
 .appbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(var(--safe-t) + 12px) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));display:grid;gap:10px}
 .appbar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px}
 .appbar h1{font-size:24px;letter-spacing:-.02em;line-height:1.2}
+.title-btn{border:0;background:transparent;padding:0;min-height:0;display:flex;align-items:flex-end;gap:4px;text-align:left;color:var(--ink);font-weight:inherit;border-radius:8px}
+.title-btn .caret{width:20px;height:20px;color:var(--muted);margin-bottom:4px;flex:none}
+.cal-wd,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal-wd span{font-size:12px;font-weight:700;color:var(--muted);padding:4px 0}
+.cal-wd .sun,.cal-cell.sun b{color:var(--danger)}
+.cal-cell{border:0;background:transparent;min-height:52px;padding:4px 0 6px;display:grid;justify-items:center;align-content:start;gap:4px;border-radius:12px;font-weight:500}
+.cal-cell b{font-family:var(--font-mono);font-size:15px;font-weight:600;width:30px;height:30px;display:grid;place-items:center;border-radius:50%}
+.cal-cell.out{opacity:.35}
+.cal-cell.today b{box-shadow:inset 0 0 0 2px var(--dawn);color:var(--dawn)}
+.cal-cell[aria-pressed="true"] b{background:var(--ink);color:var(--bg);box-shadow:none}
+.dots{display:flex;gap:3px;height:6px}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.d-fixed{background:var(--fixed)}.d-sudden{background:var(--dawn)}.d-task{background:var(--task)}
+.cal-legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted)}
+.cal-legend span{display:flex;align-items:center;gap:5px}
+.cal-day{background:var(--bg);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.cal-day h3{font-size:15px}
+.cal-day ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cal-day li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;font-size:14px;align-items:baseline}
+.cal-day li time{font-family:var(--font-mono);font-size:13px;color:var(--muted)}
+.cal-day li span{overflow-wrap:anywhere}
+.cal-day li small{display:block;color:var(--muted);font-size:12px}
 .appbar h1 small{display:block;font-size:13px;font-weight:600;color:var(--dawn);letter-spacing:0}
 .content{padding:4px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px;min-width:0}
@@ -265,7 +287,7 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
   <section id="view-today" data-view>
     <header class="appbar">
       <div class="appbar-top">
-        <h1 id="todayTitle">오늘</h1>
+        <button class="title-btn" id="openCal" aria-haspopup="dialog" aria-label="달력 열기"><h1 id="todayTitle">오늘</h1><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="navbtns">
           <button class="pill" id="todayBtn">오늘</button>
           <button class="icon-btn" id="prevWeek" aria-label="전날"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -436,6 +458,28 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
       <label>메모 (선택)<textarea id="tkMemo" maxlength="500" placeholder="참고 자료, 세부 할 일…"></textarea></label>
       <button class="btn-task btn-block" type="submit">할 일 추가</button>
     </form>
+  </div>
+</div>
+
+<!-- 달력 시트 -->
+<div class="sheet-bg" id="calSheet" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="calH">
+    <div class="sheet-head">
+      <h2 id="calH">2026년 11월</h2>
+      <div class="navbtns">
+        <button class="pill btn-sm" id="calToday">오늘</button>
+        <button class="icon-btn" id="calPrev" aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="icon-btn" id="calNext" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div class="cal-wd"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-legend"><span><i class="dot d-fixed"></i>일정</span><span><i class="dot d-sudden"></i>급한 일정</span><span><i class="dot d-task"></i>할 일</span></div>
+    <div class="cal-day" id="calDay"></div>
+    <div class="row">
+      <button class="btn-task" id="calGo">이 날 보기</button>
+      <button id="calAdd">이 날 일정 추가</button>
+    </div>
   </div>
 </div>
 
@@ -832,9 +876,9 @@ function setPane(name) {
   document.querySelectorAll("#addSheet [data-panel]").forEach(p => p.hidden = p.dataset.panel !== name);
 }
 document.querySelectorAll("#addSheet [data-pane]").forEach(b => b.onclick = () => setPane(b.dataset.pane));
-function openAdd(pane) {
+function openAdd(pane, date) {
   setPane(pane || (tab === "tasks" ? "task" : "quick"));
-  $("evDate").value = view;
+  $("evDate").value = date || view;
   openSheet("addSheet");
   const first = document.querySelector(`#addSheet [data-panel="${pane || (tab === "tasks" ? "task" : "quick")}"] input`);
   if (first && window.matchMedia("(hover: hover)").matches) first.focus();
@@ -880,6 +924,51 @@ function renderWeek(opts = {}) {
 $("week").onclick = e => { const b = e.target.closest("[data-day]"); if (b) { view = b.dataset.day; render(); } };
 $("prevWeek").onclick = () => { view = addDays(view, -1); render(); };
 $("nextWeek").onclick = () => { view = addDays(view, 1); render(); };
+/* 월 달력 */
+let calMonth = null, calSel = null; // calMonth: "YYYY-MM"
+function openCal() { calSel = view; calMonth = view.slice(0, 7); renderCal(); openSheet("calSheet"); }
+function shiftMonth(ym, n) { const [y, m] = ym.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; }
+function dayMarks(d) {
+  const ev = S.events.filter(e => e.date === d);
+  const blocks = (S.plans[d]?.blocks || []).filter(b => S.tasks.some(t => t.id === b.taskId && !t.done));
+  return { fixed: ev.some(e => e.kind !== "sudden"), sudden: ev.some(e => e.kind === "sudden"), task: blocks.length > 0 };
+}
+function renderCal() {
+  const [y, m] = calMonth.split("-").map(Number);
+  $("calH").textContent = `${y}년 ${m}월`;
+  const first = new Date(y, m - 1, 1), start = addDays(ds(first), -first.getDay());
+  const t = today(), cells = [];
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(start, i), dt = new Date(d + "T00:00");
+    if (i >= 35 && dt.getMonth() !== m - 1) break;
+    const mk = dayMarks(d);
+    cells.push(`<button class="cal-cell${dt.getMonth() !== m - 1 ? " out" : ""}${d === t ? " today" : ""}${dt.getDay() === 0 ? " sun" : ""}" data-cal="${d}" aria-pressed="${d === calSel}" aria-label="${esc(dayLabel(d))}"><b>${dt.getDate()}</b><span class="dots">${mk.fixed ? '<i class="dot d-fixed"></i>' : ""}${mk.sudden ? '<i class="dot d-sudden"></i>' : ""}${mk.task ? '<i class="dot d-task"></i>' : ""}</span></button>`);
+  }
+  $("calGrid").innerHTML = cells.join("");
+  // 고른 날 미리보기
+  const items = [
+    ...eventsOn(calSel).map(e => ({ s: e.start, title: e.title, sub: e.memo || (e.kind === "sudden" ? "급한 일정" : "") })),
+    ...(S.plans[calSel]?.blocks || []).map(b => { const tk = S.tasks.find(x => x.id === b.taskId); return tk ? { s: b.start, title: (tk.done ? "✓ " : "") + tk.title, sub: "할 일" } : null; }).filter(Boolean)
+  ].sort((a, b) => toMin(a.s) - toMin(b.s));
+  $("calDay").innerHTML = `<h3>${esc(dayLabel(calSel))}</h3>` + (items.length
+    ? `<ul>${items.map(i => `<li><time>${esc(i.s)}</time><span>${esc(i.title)}${i.sub ? `<small>${esc(i.sub)}</small>` : ""}</span></li>`).join("")}</ul>`
+    : `<p class="hint">아직 일정이 없어요. 아래에서 이 날 일정을 추가할 수 있어요.</p>`);
+  $("calGo").textContent = calSel === view ? "닫기" : `${relDay(calSel) || dayLabel(calSel).split(" (")[0]} 보기`;
+}
+$("openCal").onclick = openCal;
+$("calGrid").onclick = e => { const b = e.target.closest("[data-cal]"); if (!b) return; calSel = b.dataset.cal; if (calSel.slice(0, 7) !== calMonth) calMonth = calSel.slice(0, 7); renderCal(); };
+$("calPrev").onclick = () => { calMonth = shiftMonth(calMonth, -1); renderCal(); };
+$("calNext").onclick = () => { calMonth = shiftMonth(calMonth, 1); renderCal(); };
+$("calToday").onclick = () => { calSel = today(); calMonth = calSel.slice(0, 7); renderCal(); };
+$("calGo").onclick = () => { view = calSel; closeSheet(); go("today"); };
+$("calAdd").onclick = () => { const d = calSel; view = d; closeSheet(); go("today"); openAdd("event", d); };
+// 달력 시트에서 좌우로 밀어 달 넘기기
+(() => { let x0 = null, y0 = null; const g = $("calGrid");
+  g.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  g.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { calMonth = shiftMonth(calMonth, dx < 0 ? 1 : -1); renderCal(); } }, { passive: true });
+})();
+
 $("todayBtn").onclick = () => { view = today(); renderWeek({ toToday: true }); renderNow(); renderAlarm(); renderTimeline(); renderTasks(); };
 
 function renderAlarm() {
