@@ -1228,8 +1228,8 @@ function renderAlarm() {
       (wi.clamped ? `<span style="color:var(--danger);flex-basis:100%">가장 이른 기상(${esc(st.earliest)})에 맞췄어요</span>` : "");
   } else c.innerHTML = `<span>이날은 고정 일정이 없어서 여유 있게 깨워요</span>`;
   const isArmed = armed && armed.date === view && armed.min === wi.wake;
-  $("armBtn").textContent = isArmed ? "알람 켜짐 · 눌러서 끄기" : "이 시간에 알람 켜기";
-  $("armHint").textContent = isArmed ? "앱을 열어 둔 동안 울려요. 시계 앱에도 같은 시간을 맞춰 두세요." : "웹앱 알람은 앱을 열어 둔 동안에만 울려요.";
+  $("armBtn").textContent = isArmed ? "소리 알람 켜짐 · 눌러서 끄기" : "앱을 켜 둔 채 소리로 깨우기";
+  $("armHint").textContent = isArmed ? "이 화면을 켜 둔 동안 소리가 나요." : (S.settings.notify && S.settings.wakeNotify ? "앱을 닫아 둬도 아래 기상 알림이 휴대폰으로 와요." : "앱을 닫아 둬도 깨우려면 아래 매일 기상 알림을 켜 주세요.");
 }
 
 function dday(due) {
