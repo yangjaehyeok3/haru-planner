@@ -620,6 +620,13 @@ async function aiPlan(d) {
   const other = plannedElsewhere(d);
   const tasks = openTasksFor(d).filter(t => !other.has(t.id));
   if (!tasks.length) { toast("배치할 할 일이 없어요. + 버튼으로 할 일을 먼저 추가해 주세요."); return; }
+  // 남은 빈 시간이 가장 짧은 할 일보다 적으면 AI를 부르지 않고 다음 날을 제안
+  const freeMin = freeGaps(d).reduce((n, [a,b]) => n + (b - a), 0), shortest = Math.min(...tasks.map(t => t.minutes));
+  if (freeMin < shortest) {
+    const next = addDays(d, 1);
+    toast(`${relDay(d) || dayLabel(d)}은 남은 빈 시간이 없어요`, { label: `${relDay(next) || "다음 날"}로 짜기`, run: () => { view = next; render(); aiPlan(next); } });
+    return;
+  }
   btn.disabled = true; btn.innerHTML = '<span class="spin"></span> 짜는 중';
   $("aiTip").textContent = "AI가 빈 시간과 마감을 보고 하루를 짜는 중이에요…";
   let plan = null, note = "";
@@ -643,7 +650,9 @@ async function aiPlan(d) {
   if (!auth) return;
   S.plans[d] = plan; save(); render();
   btn.disabled = false; btn.textContent = "AI로 다시 짜기";
-  toast(plan.by === "AI" ? `AI가 ${plan.blocks.length}개 블록을 배치했어요` : "자동 배치를 마쳤어요");
+  const placedN = new Set(plan.blocks.map(b => b.taskId)).size;
+  if (!placedN) { const next = addDays(d, 1); toast("넣을 수 있는 빈 시간이 없었어요", { label: `${relDay(next) || "다음 날"}로 짜기`, run: () => { view = next; render(); aiPlan(next); } }); }
+  else toast(`${plan.by === "AI" ? "AI가" : "자동으로"} 할 일 ${placedN}개를 배치했어요`);
 }
 function conflicts(d) {
   const p = S.plans[d]; if (!p) return [];
