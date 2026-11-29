@@ -340,7 +340,7 @@ function save() {
   catch { $("syncStatus").textContent = "저장 공간을 쓸 수 없어요 · 창을 닫으면 사라져요"; }
 }
 
-/* ---------- AI (서버 /api/ai → Claude) ---------- */
+/* ---------- AI (서버 /api/ai → Gemini) ---------- */
 async function callAI(body) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 60000);
   try {
@@ -351,7 +351,7 @@ async function callAI(body) {
   } catch (e) { throw e?.code ? e : { code: navigator.onLine ? "network" : "offline" }; }
   finally { clearTimeout(t); }
 }
-const aiErrorText = code => ({ rate_limited: "AI 사용량이 잠시 많아요.", no_key: "서버에 AI 키가 아직 설정되지 않았어요.", bad_key: "서버의 AI 키가 올바르지 않아요.", offline: "오프라인이에요.", refused: "AI가 이 요청은 처리하지 않았어요." }[code] || "AI 응답을 못 받았어요.");
+const aiErrorText = code => ({ rate_limited: "AI 사용량이 잠시 많아요.", no_key: "서버에 AI 키가 아직 설정되지 않았어요.", bad_key: "서버의 AI 키가 올바르지 않아요.",   offline: "오프라인이에요.", refused: "AI가 이 요청은 처리하지 않았어요." }[code] || "AI 응답을 못 받았어요.");
 
 /* ---------- 계산 ---------- */
 const eventsOn = d => S.events.filter(e => e.date === d).sort((a,b) => toMin(a.start) - toMin(b.start));

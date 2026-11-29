@@ -1,8 +1,6 @@
 // Vercel 서버리스 함수: 브라우저는 일정 데이터만 보내고, 프롬프트와 API 키는 서버에만 있습니다.
-import Anthropic from "@anthropic-ai/sdk";
-
-const client = new Anthropic(); // ANTHROPIC_API_KEY 환경 변수 사용
-const MODEL = "claude-opus-5-5";
+// Google Gemini API 무료 등급 사용 (GEMINI_API_KEY 환경 변수)
+const MODELS = (process.env.GEMINI_MODEL || "gemini-flash-latest,gemini-2.5-flash").split(",").map(s => s.trim()).filter(Boolean);
 
 const clip = (v, n) => String(v ?? "").slice(0, n);
 const isTime = v => /^\d{2}:\d{2}$/.test(String(v));
@@ -49,31 +47,49 @@ function extractJson(text) {
   return null;
 }
 
+async function gemini(prompt) {
+  let last = null;
+  for (const model of MODELS) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: "application/json", temperature: 0.3, maxOutputTokens: 4096 },
+      }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) {
+      const text = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
+      return { ok: true, text, blocked: !text && !!j.promptFeedback?.blockReason };
+    }
+    last = { status: r.status, message: j.error?.message || "" };
+    if (r.status !== 404) break; // 모델 이름이 없을 때만 다음 모델로
+  }
+  return { ok: false, ...last };
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") { res.status(405).json({ error: "POST만 받아요" }); return; }
-  if (!process.env.ANTHROPIC_API_KEY) { res.status(503).json({ error: "no_key" }); return; }
+  if (!process.env.GEMINI_API_KEY) { res.status(503).json({ error: "no_key" }); return; }
   const body = typeof req.body === "string" ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : (req.body || {});
   const kind = body.kind;
   if (kind !== "plan" && kind !== "parse") { res.status(400).json({ error: "kind는 plan 또는 parse" }); return; }
 
   try {
-    const response = await client.beta.messages.create({
-      model: MODEL,
-      max_tokens: 16000,
-      output_config: { effort: "low" },
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      messages: [{ role: "user", content: kind === "plan" ? planPrompt(body) : parsePrompt(body) }],
-    });
-    if (response.stop_reason === "refusal") { res.status(422).json({ error: "refused" }); return; }
-    const text = response.content.filter(b => b.type === "text").map(b => b.text).join("");
-    const data = extractJson(text);
+    const out = await gemini(kind === "plan" ? planPrompt(body) : parsePrompt(body));
+    if (!out.ok) {
+      const code = out.status === 429 ? "rate_limited"
+        : (out.status === 400 && /api key/i.test(out.message)) || out.status === 401 || out.status === 403 ? "bad_key"
+        : "api_error";
+      res.status(code === "rate_limited" ? 429 : 502).json({ error: code });
+      return;
+    }
+    if (out.blocked) { res.status(422).json({ error: "refused" }); return; }
+    const data = extractJson(out.text);
     if (!data) { res.status(502).json({ error: "invalid_json" }); return; }
     res.status(200).json(data);
   } catch (e) {
-    if (e instanceof Anthropic.RateLimitError) res.status(429).json({ error: "rate_limited" });
-    else if (e instanceof Anthropic.AuthenticationError) res.status(503).json({ error: "bad_key" });
-    else if (e instanceof Anthropic.APIError) res.status(502).json({ error: "api_error" });
-    else res.status(500).json({ error: "server_error" });
+    res.status(500).json({ error: "server_error" });
   }
 }
