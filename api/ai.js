@@ -1,5 +1,5 @@
 // Vercel 서버리스 함수: 브라우저는 일정 데이터만 보내고, 프롬프트와 API 키는 서버에만 있습니다.
-// Google Gemini API 무료 등급 사용 (GEMINI_API_KEY 환경 변수)
+// 무료 AI API: Groq(GROQ_API_KEY) 또는 Google Gemini(GEMINI_API_KEY)
 const MODELS = (process.env.GEMINI_MODEL || "gemini-flash-latest,gemini-2.5-flash").split(",").map(s => s.trim()).filter(Boolean);
 
 const clip = (v, n) => String(v ?? "").slice(0, n);
@@ -47,6 +47,25 @@ function extractJson(text) {
   return null;
 }
 
+// Groq 무료 API (OpenAI 호환). GROQ_API_KEY가 있으면 Groq를 먼저 씁니다.
+const GROQ_MODELS = (process.env.GROQ_MODEL || "llama-3.3-70b-versatile,openai/gpt-oss-120b,llama-3.1-8b-instant").split(",").map(s => s.trim()).filter(Boolean);
+async function groq(prompt) {
+  let last = null;
+  for (const model of GROQ_MODELS) {
+    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+      body: JSON.stringify({ model, temperature: 0.3, max_tokens: 4096, response_format: { type: "json_object" },
+        messages: [{ role: "user", content: prompt }] }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) return { ok: true, text: j.choices?.[0]?.message?.content || "" };
+    last = { status: r.status, message: j.error?.message || "" };
+    if (r.status !== 404 && !/model/i.test(last.message)) break;
+  }
+  return { ok: false, ...last };
+}
+
 async function gemini(prompt) {
   let last = null;
   for (const model of MODELS) {
@@ -71,13 +90,15 @@ async function gemini(prompt) {
 
 export default async function handler(req, res) {
   if (req.method !== "POST") { res.status(405).json({ error: "POST만 받아요" }); return; }
-  if (!process.env.GEMINI_API_KEY) { res.status(503).json({ error: "no_key" }); return; }
+  if (!process.env.GROQ_API_KEY && !process.env.GEMINI_API_KEY) { res.status(503).json({ error: "no_key" }); return; }
   const body = typeof req.body === "string" ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : (req.body || {});
   const kind = body.kind;
   if (kind !== "plan" && kind !== "parse") { res.status(400).json({ error: "kind는 plan 또는 parse" }); return; }
 
   try {
-    const out = await gemini(kind === "plan" ? planPrompt(body) : parsePrompt(body));
+    const prompt = kind === "plan" ? planPrompt(body) : parsePrompt(body);
+    let out = process.env.GROQ_API_KEY ? await groq(prompt) : { ok: false, status: 0, message: "" };
+    if (!out.ok && process.env.GEMINI_API_KEY) out = await gemini(prompt);
     if (!out.ok) {
       const code = out.status === 429 ? "rate_limited"
         : (out.status === 400 && /api key/i.test(out.message)) || out.status === 401 || out.status === 403 ? "bad_key"
