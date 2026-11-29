@@ -84,6 +84,18 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
 .appbar h1{font-size:24px;letter-spacing:-.02em;line-height:1.2}
 .title-btn{border:0;background:transparent;padding:0;min-height:0;display:flex;align-items:flex-end;gap:4px;text-align:left;color:var(--ink);font-weight:inherit;border-radius:8px}
 .title-btn .caret{width:20px;height:20px;color:var(--muted);margin-bottom:4px;flex:none}
+.cal-title h2{font-size:18px}
+.cal-title[aria-expanded="true"] .caret{transform:rotate(180deg)}
+.picker{display:grid;gap:10px}
+.picker-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.picker-grid button{min-height:54px;border-radius:12px;background:var(--bg);border-color:var(--line);font-size:16px;display:grid;justify-items:center;align-content:center;gap:3px}
+.picker-grid button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.picker-grid button.now{border-color:var(--dawn);color:var(--dawn)}
+.picker-grid button[aria-pressed="true"].now{color:var(--bg)}
+.picker-grid .dot{width:5px;height:5px}
+.picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.picker-head .yr{border:0;background:transparent;font-size:17px;font-weight:700;min-height:40px;padding:4px 10px;border-radius:10px;color:var(--ink)}
+.picker-head .yr:hover{background:var(--sunk)}
 .cal-wd,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
 .cal-wd span{font-size:12px;font-weight:700;color:var(--muted);padding:4px 0}
 .cal-wd .sun,.cal-cell.sun b{color:var(--danger)}
@@ -480,18 +492,19 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
 <div class="sheet-bg" id="calSheet" hidden>
   <div class="sheet" role="dialog" aria-labelledby="calH">
     <div class="sheet-head">
-      <h2 id="calH">2026년 11월</h2>
+      <button class="title-btn cal-title" id="calTitle" aria-label="연도·월 고르기"><h2 id="calH">2026년 11월</h2><svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="navbtns">
         <button class="pill btn-sm" id="calToday">오늘</button>
         <button class="icon-btn" id="calPrev" aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
         <button class="icon-btn" id="calNext" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
     </div>
-    <div class="cal-wd"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+    <div class="picker" id="calPicker" hidden></div>
+    <div class="cal-wd" id="calWd"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
     <div class="cal-grid" id="calGrid"></div>
-    <div class="cal-legend"><span><i class="dot d-fixed"></i>일정</span><span><i class="dot d-sudden"></i>급한 일정</span><span><i class="dot d-task"></i>할 일</span></div>
+    <div class="cal-legend" id="calLegend"><span><i class="dot d-fixed"></i>일정</span><span><i class="dot d-sudden"></i>급한 일정</span><span><i class="dot d-task"></i>할 일</span></div>
     <div class="cal-day" id="calDay"></div>
-    <div class="row">
+    <div class="row" id="calActions">
       <button class="btn-task" id="calGo">이 날 보기</button>
       <button id="calAdd">이 날 일정 추가</button>
     </div>
@@ -948,7 +961,59 @@ $("prevWeek").onclick = () => { view = addDays(view, -1); render(); };
 $("nextWeek").onclick = () => { view = addDays(view, 1); render(); };
 /* 월 달력 */
 let calMonth = null, calSel = null; // calMonth: "YYYY-MM"
-function openCal() { calSel = view; calMonth = view.slice(0, 7); renderCal(); openSheet("calSheet"); }
+let calMode = "day", pickYear = 0, yearBase = 0; // day | month | year
+function openCal() { calSel = view; calMonth = view.slice(0, 7); calMode = "day"; renderCal(); openSheet("calSheet"); }
+function setCalMode(m) {
+  calMode = m;
+  const day = m === "day";
+  ["calWd", "calGrid", "calLegend", "calDay", "calActions"].forEach(id => $(id).hidden = !day);
+  $("calPicker").hidden = day;
+  $("calTitle").setAttribute("aria-expanded", String(!day));
+  $("calPrev").hidden = $("calNext").hidden = !day;
+}
+function monthsWithItems(y) {
+  const set = new Set(); const pre = `${y}-`;
+  S.events.forEach(e => { if (e.date.startsWith(pre)) set.add(+e.date.slice(5, 7)); });
+  return set;
+}
+function renderPicker() {
+  const box = $("calPicker"), [cy, cm] = calMonth.split("-").map(Number), now = new Date();
+  if (calMode === "month") {
+    const has = monthsWithItems(pickYear);
+    $("calH").textContent = `${pickYear}년`;
+    box.innerHTML = `<div class="picker-head">
+        <button class="icon-btn" data-py="-1" aria-label="이전 해"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="yr" data-mode="year" aria-label="연도 고르기">${pickYear}년 ⌄</button>
+        <button class="icon-btn" data-py="1" aria-label="다음 해"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+      <div class="picker-grid">${Array.from({ length: 12 }, (_, i) => i + 1).map(m =>
+        `<button data-pm="${m}" aria-pressed="${pickYear === cy && m === cm}" class="${pickYear === now.getFullYear() && m === now.getMonth() + 1 ? "now" : ""}">${m}월<span class="dots">${has.has(m) ? '<i class="dot d-fixed"></i>' : ""}</span></button>`).join("")}</div>`;
+  } else {
+    $("calH").textContent = `${yearBase}–${yearBase + 11}`;
+    box.innerHTML = `<div class="picker-head">
+        <button class="icon-btn" data-yb="-12" aria-label="이전 12년"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <span class="hint">연도를 고르세요</span>
+        <button class="icon-btn" data-yb="12" aria-label="다음 12년"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+      <div class="picker-grid">${Array.from({ length: 12 }, (_, i) => yearBase + i).map(y =>
+        `<button data-pyr="${y}" aria-pressed="${y === pickYear}" class="${y === now.getFullYear() ? "now" : ""}">${y}</button>`).join("")}</div>`;
+  }
+}
+$("calTitle").onclick = () => {
+  if (calMode === "day") { pickYear = +calMonth.slice(0, 4); setCalMode("month"); renderPicker(); }
+  else { setCalMode("day"); renderCal(); }
+};
+$("calPicker").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.py) { pickYear += +b.dataset.py; renderPicker(); }
+  else if (b.dataset.mode === "year") { yearBase = pickYear - (pickYear % 12); setCalMode("year"); renderPicker(); }
+  else if (b.dataset.yb) { yearBase += +b.dataset.yb; renderPicker(); }
+  else if (b.dataset.pyr) { pickYear = +b.dataset.pyr; setCalMode("month"); renderPicker(); }
+  else if (b.dataset.pm) {
+    calMonth = `${pickYear}-${pad(+b.dataset.pm)}`;
+    // 고른 달에 선택 날짜가 없으면 그 달 1일(이번 달이면 오늘)을 선택
+    if (calSel.slice(0, 7) !== calMonth) calSel = calMonth === today().slice(0, 7) ? today() : `${calMonth}-01`;
+    setCalMode("day"); renderCal();
+  }
+};
 function shiftMonth(ym, n) { const [y, m] = ym.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; }
 function dayMarks(d) {
   const ev = S.events.filter(e => e.date === d);
@@ -956,6 +1021,8 @@ function dayMarks(d) {
   return { fixed: ev.some(e => e.kind !== "sudden"), sudden: ev.some(e => e.kind === "sudden"), task: blocks.length > 0 };
 }
 function renderCal() {
+  if (calMode !== "day") { renderPicker(); return; }
+  setCalMode("day");
   const [y, m] = calMonth.split("-").map(Number);
   $("calH").textContent = `${y}년 ${m}월`;
   const first = new Date(y, m - 1, 1), start = addDays(ds(first), -first.getDay());
@@ -981,7 +1048,7 @@ $("openCal").onclick = openCal;
 $("calGrid").onclick = e => { const b = e.target.closest("[data-cal]"); if (!b) return; calSel = b.dataset.cal; if (calSel.slice(0, 7) !== calMonth) calMonth = calSel.slice(0, 7); renderCal(); };
 $("calPrev").onclick = () => { calMonth = shiftMonth(calMonth, -1); renderCal(); };
 $("calNext").onclick = () => { calMonth = shiftMonth(calMonth, 1); renderCal(); };
-$("calToday").onclick = () => { calSel = today(); calMonth = calSel.slice(0, 7); renderCal(); };
+$("calToday").onclick = () => { calSel = today(); calMonth = calSel.slice(0, 7); calMode = "day"; renderCal(); };
 $("calGo").onclick = () => { view = calSel; closeSheet(); go("today"); };
 $("calAdd").onclick = () => { const d = calSel; view = d; closeSheet(); go("today"); openAdd("event", d); };
 // 달력 시트에서 좌우로 밀어 달 넘기기
