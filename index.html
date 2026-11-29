@@ -208,8 +208,8 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
 @media (min-width:640px){.sheet-bg{align-items:center}.sheet{border-radius:20px;max-height:80vh}}
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabbar) + var(--safe-b) + 14px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:14px;z-index:60;width:max-content;max-width:calc(100% - 32px);text-align:center}
-.toast{display:flex;align-items:center;gap:12px}
-.toast-act{background:transparent;border:0;color:var(--dawn);min-height:0;padding:2px 4px;font-size:14px}
+.toast{display:flex;align-items:center;gap:12px;text-align:left}
+.toast-act{flex:none;white-space:nowrap;background:transparent;border:0;color:var(--dawn);min-height:0;padding:2px 4px;font-size:14px}
 .now-card{display:grid;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
 .now-card div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:baseline}
 .now-card b{overflow-wrap:anywhere}
@@ -593,7 +593,8 @@ function freeGaps(d, buffer = 10, extra = []) {
   let start = Math.max(toMin(st.dayStart), wi.first ? wi.wake + (+st.prep||0) + wi.meal : wi.ready);
   if (d === today()) { const n = new Date(); start = Math.max(start, Math.ceil((n.getHours()*60 + n.getMinutes())/10)*10); }
   const end = toMin(st.dayEnd);
-  const busy = [...busyOn(d), ...extra].map(([a,b]) => [a - buffer, b + buffer]).sort((a,b) => a[0]-b[0]);
+  const travel = wi.first ? [[toMin(wi.first.start) - (+st.travel||0), toMin(wi.first.start)]] : [];
+  const busy = [...busyOn(d), ...travel, ...extra].map(([a,b]) => [a - buffer, b + buffer]).sort((a,b) => a[0]-b[0]);
   const gaps = []; let cur = start;
   for (const [a,b] of busy) { if (a > cur) gaps.push([cur, Math.min(a, end)]); cur = Math.max(cur, b); }
   if (cur < end) gaps.push([cur, end]);
@@ -634,12 +635,13 @@ function localPlan(d) {
   return { ...r, by: "자동", at: Date.now() };
 }
 // AI가 준 블록이 빈 시간 안에 있고 서로 겹치지 않는지 확인
-function validateBlocks(raw, gaps, allowed) {
+function validateBlocks(raw, gaps, allowed, minutesOf = {}) {
   const ok = [];
   for (const b of Array.isArray(raw) ? raw : []) {
     if (!b || !allowed.has(String(b.taskId))) continue;
     const a = toMin(b.start), z = toMin(b.end);
     if (!(z > a)) continue;
+    if (z - a < Math.min(30, minutesOf[String(b.taskId)] || 30)) continue;
     if (!gaps.some(([x,y]) => a >= x && z <= y)) continue;
     if (ok.some(o => a < toMin(o.end) && z > toMin(o.start))) continue;
     ok.push({ taskId: String(b.taskId), start: fromMin(a), end: fromMin(z) });
@@ -663,7 +665,7 @@ async function placeTasks(d, tasks, keep) {
       gaps: gaps.map(([a,b]) => [fromMin(a), fromMin(b)]),
       tasks: fit.map(t => ({ id: t.id, title: t.title, minutes: t.minutes, priority: overdue(t) ? 1 : t.priority, due: t.due || null }))
     });
-    return { blocks: validateBlocks(r?.blocks, gaps, new Set(fit.map(t => t.id))), by: "AI", tip: typeof r?.tip === "string" ? r.tip.slice(0, 300) : "" };
+    return { blocks: validateBlocks(r?.blocks, gaps, new Set(fit.map(t => t.id)), Object.fromEntries(fit.map(t => [t.id, t.minutes]))), by: "AI", tip: typeof r?.tip === "string" ? r.tip.slice(0, 300) : "" };
   } catch (e) {
     const r = placeLocal(fit, gaps);
     return { blocks: r.blocks, by: "자동", tip: `${aiErrorText(e?.code)} 대신 중요도·마감 순으로 넣었어요.` };
