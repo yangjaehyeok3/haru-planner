@@ -139,6 +139,11 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
 .k-fixed{background:var(--fixed-soft);border-color:var(--fixed)}
 .k-sudden{background:var(--dawn-soft);border-color:var(--dawn)}
 .k-task{background:var(--task-soft);border-color:var(--task)}
+.tblock{grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;padding:8px 12px 8px 8px}
+.tcheck{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--task);background:transparent;color:transparent;display:grid;place-items:center}
+.tcheck svg{width:20px;height:20px}
+.tcheck[aria-pressed="true"]{background:var(--task);color:var(--surface)}
+.tbody{border:0;background:transparent;padding:4px 0;min-height:0;text-align:left;font-weight:400;display:grid;gap:3px;min-width:0;color:inherit}
 .k-wake{background:transparent;border:1px dashed var(--dawn);border-left:4px solid var(--dawn)}
 .k-done{opacity:.55}
 .k-done .title{text-decoration:line-through}
@@ -282,9 +287,9 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
       </button>
       <div class="card ai-card">
         <p class="ai-tip" id="aiTip"></p>
-        <div class="row">
-          <button class="btn-task" id="aiPlan" style="flex:2 1 0">AI로 하루 짜기</button>
-          <button id="clearPlan" class="btn-ghost" hidden>배치 비우기</button>
+        <div class="row" id="aiActions">
+          <button class="btn-sm" id="aiPlan">전체 다시 짜기</button>
+          <button class="btn-sm btn-ghost" id="autoSetting">자동 배치 설정</button>
         </div>
       </div>
       <div class="timeline" id="timeline"></div>
@@ -348,6 +353,13 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
       <div class="list">
         <div class="list-row"><span><b id="whoName"></b> 님</span><button class="btn-sm" id="logoutBtn">로그아웃</button></div>
         <div class="status" id="syncStatus">불러오는 중…</div>
+      </div>
+      <p class="section-label">자동 배치</p>
+      <div class="card">
+        <div class="toggle">
+          <span>남은 할 일 자동 배치<small>체크 안 된 할 일을 AI가 오늘·내일 빈 시간에 알아서 넣어요</small></span>
+          <button class="switch" id="autoSwitch" role="switch" aria-checked="true" aria-label="남은 할 일 자동 배치"></button>
+        </div>
       </div>
       <p class="section-label">하루 활동 시간</p>
       <div class="card">
@@ -499,12 +511,13 @@ function undoable(msg) {
 /* ---------- 상태 ---------- */
 const DEFAULT = () => ({
   v: 1, events: [], tasks: [], plans: {}, breakfast: {},
-  settings: { prep: 30, travel: 30, meal: 20, dayStart: "08:00", dayEnd: "23:00", free: "08:30", earliest: "05:30", defaultBreakfast: true }
+  settings: { prep: 30, travel: 30, meal: 20, dayStart: "08:00", dayEnd: "23:00", free: "08:30", earliest: "05:30", defaultBreakfast: true, autoPlan: true }
 });
 let S = DEFAULT();
 let view = today();
 let tab = "today";
 let taskFilter = "open";
+let lastDay = today();
 const OLD_LS_KEY = "haru-planner-v1";
 const TOKEN_KEY = "2morrow-auth";
 let auth = null;
@@ -575,31 +588,33 @@ function wakeInfo(d) {
   return { wake: w, first, ready: toMin(first.start), bf, meal, clamped };
 }
 const busyOn = d => eventsOn(d).map(e => [toMin(e.start), toMin(e.end)]).filter(([a,b]) => b > a);
-function freeGaps(d, buffer = 10) {
+function freeGaps(d, buffer = 10, extra = []) {
   const st = S.settings, wi = wakeInfo(d);
   let start = Math.max(toMin(st.dayStart), wi.first ? wi.wake + (+st.prep||0) + wi.meal : wi.ready);
   if (d === today()) { const n = new Date(); start = Math.max(start, Math.ceil((n.getHours()*60 + n.getMinutes())/10)*10); }
   const end = toMin(st.dayEnd);
-  const busy = busyOn(d).map(([a,b]) => [a - buffer, b + buffer]).sort((a,b) => a[0]-b[0]);
+  const busy = [...busyOn(d), ...extra].map(([a,b]) => [a - buffer, b + buffer]).sort((a,b) => a[0]-b[0]);
   const gaps = []; let cur = start;
   for (const [a,b] of busy) { if (a > cur) gaps.push([cur, Math.min(a, end)]); cur = Math.max(cur, b); }
   if (cur < end) gaps.push([cur, end]);
   return gaps.filter(([a,b]) => b - a >= 15);
 }
-const openTasksFor = d => S.tasks.filter(t => !t.done && (!t.due || t.due >= d))
-  .sort((a,b) => a.priority - b.priority || (a.due || "9999").localeCompare(b.due || "9999") || b.minutes - a.minutes);
-function plannedElsewhere(d) {
+// 할 일 순서: 마감 지난 일 → 중요도 → 마감 → 긴 일
+const overdue = t => !!t.due && t.due < today();
+const sortTasks = arr => arr.sort((a,b) => (overdue(b) - overdue(a)) || a.priority - b.priority || (a.due || "9999").localeCompare(b.due || "9999") || b.minutes - a.minutes);
+const openTasksFor = () => sortTasks(S.tasks.filter(t => !t.done));
+// 오늘 이후 계획에 이미 들어간 할 일
+function plannedFrom(t0, exceptDate) {
   const ids = new Set();
-  for (const [k, p] of Object.entries(S.plans)) if (k !== d && k >= today()) (p.blocks||[]).forEach(b => ids.add(b.taskId));
+  for (const [k, p] of Object.entries(S.plans)) if (k >= t0 && k !== exceptDate) (p.blocks||[]).forEach(b => ids.add(b.taskId));
   return ids;
 }
+const wasPlannedBefore = (id, t0) => Object.entries(S.plans).some(([k, p]) => k < t0 && (p.blocks||[]).some(b => b.taskId === id));
+const nextSlot = id => { const t0 = today(); return Object.keys(S.plans).filter(k => k >= t0).sort().map(k => ({ d: k, b: (S.plans[k].blocks||[]).find(b => b.taskId === id) })).find(x => x.b); };
 
-/* 규칙 기반 배치 (AI가 안 될 때 + 일정이 끼어들 때 즉시 재배치) */
-function localPlan(d) {
-  const other = plannedElsewhere(d);
-  const tasks = openTasksFor(d).filter(t => !other.has(t.id));
-  const gaps = freeGaps(d).map(g => g.slice());
-  const blocks = [], unscheduled = [];
+/* 규칙 기반 배치 (AI를 못 쓸 때) */
+function placeLocal(tasks, gapsIn) {
+  const gaps = gapsIn.map(g => g.slice()), blocks = [], unscheduled = [];
   for (const t of tasks) {
     let need = t.minutes;
     const i = gaps.findIndex(([a,b]) => b - a >= need);
@@ -609,75 +624,132 @@ function localPlan(d) {
     if (need <= 0) { for (const [g, len] of parts) { blocks.push({ taskId: t.id, start: fromMin(g[0]), end: fromMin(g[0] + len) }); g[0] += len + 10; } }
     else unscheduled.push(t.id);
   }
-  blocks.sort((a,b) => toMin(a.start) - toMin(b.start));
-  return { blocks, unscheduled, by: "자동", at: Date.now() };
+  return { blocks, unscheduled };
 }
-function validateBlocks(d, raw) {
-  const ok = [], taskIds = new Set(S.tasks.map(t => t.id));
-  const busy = busyOn(d), end = toMin(S.settings.dayEnd);
+function localPlan(d) {
+  const other = plannedFrom(today(), d);
+  const tasks = openTasksFor().filter(t => !other.has(t.id));
+  const r = placeLocal(tasks, freeGaps(d));
+  r.blocks.sort((a,b) => toMin(a.start) - toMin(b.start));
+  return { ...r, by: "자동", at: Date.now() };
+}
+// AI가 준 블록이 빈 시간 안에 있고 서로 겹치지 않는지 확인
+function validateBlocks(raw, gaps, allowed) {
+  const ok = [];
   for (const b of Array.isArray(raw) ? raw : []) {
-    if (!b || !taskIds.has(String(b.taskId))) continue;
+    if (!b || !allowed.has(String(b.taskId))) continue;
     const a = toMin(b.start), z = toMin(b.end);
-    if (!(z > a) || z > end + 1) continue;
-    if (busy.some(([x,y]) => a < y && z > x)) continue;
+    if (!(z > a)) continue;
+    if (!gaps.some(([x,y]) => a >= x && z <= y)) continue;
     if (ok.some(o => a < toMin(o.end) && z > toMin(o.start))) continue;
     ok.push({ taskId: String(b.taskId), start: fromMin(a), end: fromMin(z) });
   }
   return ok.sort((a,b) => toMin(a.start) - toMin(b.start));
 }
-
-async function aiPlan(d) {
-  const btn = $("aiPlan");
-  const other = plannedElsewhere(d);
-  const tasks = openTasksFor(d).filter(t => !other.has(t.id));
-  if (!tasks.length) { toast("배치할 할 일이 없어요. + 버튼으로 할 일을 먼저 추가해 주세요."); return; }
-  // 남은 빈 시간이 가장 짧은 할 일보다 적으면 AI를 부르지 않고 다음 날을 제안
-  const freeMin = freeGaps(d).reduce((n, [a,b]) => n + (b - a), 0), shortest = Math.min(...tasks.map(t => t.minutes));
-  if (freeMin < shortest) {
-    const next = addDays(d, 1);
-    toast(`${relDay(d) || dayLabel(d)}은 남은 빈 시간이 없어요`, { label: `${relDay(next) || "다음 날"}로 짜기`, run: () => { view = next; render(); aiPlan(next); } });
-    return;
-  }
-  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> 짜는 중';
-  $("aiTip").textContent = "AI가 빈 시간과 마감을 보고 하루를 짜는 중이에요…";
-  let plan = null, note = "";
-  const wi = wakeInfo(d), gaps = freeGaps(d);
+// d날의 빈 시간(이미 잡힌 블록 제외)에 tasks를 넣음
+async function placeTasks(d, tasks, keep) {
+  const keepBusy = keep.map(b => [toMin(b.start), toMin(b.end)]);
+  const gaps = freeGaps(d, 10, keepBusy);
+  const free = gaps.reduce((n, [a,b]) => n + (b - a), 0);
+  const fit = tasks.filter(t => t.minutes <= free);
+  if (!fit.length) return { blocks: [], by: "자동", tip: "" };
+  const wi = wakeInfo(d);
   try {
     const r = await callAI({
       kind: "plan", date: d, weekday: WD[new Date(d+"T00:00").getDay()],
       now: d === today() ? fromMin(new Date().getHours()*60+new Date().getMinutes()) : "",
       wake: fromMin(wi.wake), dayEnd: S.settings.dayEnd,
-      events: eventsOn(d).map(e => ({ title: e.title, start: e.start, end: e.end })),
+      events: [...eventsOn(d).map(e => ({ title: e.title, start: e.start, end: e.end })), ...keep.map(b => ({ title: "이미 배치된 할 일", start: b.start, end: b.end }))],
       gaps: gaps.map(([a,b]) => [fromMin(a), fromMin(b)]),
-      tasks: tasks.map(t => ({ id: t.id, title: t.title, minutes: t.minutes, priority: t.priority, due: t.due || null }))
+      tasks: fit.map(t => ({ id: t.id, title: t.title, minutes: t.minutes, priority: overdue(t) ? 1 : t.priority, due: t.due || null }))
     });
-    const blocks = validateBlocks(d, r?.blocks);
-    if (blocks.length || (r?.unscheduled || []).length) {
-      const placed = new Set(blocks.map(b => b.taskId));
-      plan = { blocks, unscheduled: tasks.filter(t => !placed.has(t.id)).map(t => t.id), tip: typeof r.tip === "string" ? r.tip.slice(0, 300) : "", by: "AI", at: Date.now() };
+    return { blocks: validateBlocks(r?.blocks, gaps, new Set(fit.map(t => t.id))), by: "AI", tip: typeof r?.tip === "string" ? r.tip.slice(0, 300) : "" };
+  } catch (e) {
+    const r = placeLocal(fit, gaps);
+    return { blocks: r.blocks, by: "자동", tip: `${aiErrorText(e?.code)} 대신 중요도·마감 순으로 넣었어요.` };
+  }
+}
+
+/* 자동 배치: 체크 안 된 할 일을 오늘(자리가 없으면 내일) 빈 시간에 넣음 */
+let autoBusy = false, autoAgain = false;
+async function autoPlan() {
+  if (!auth || !S.settings.autoPlan) return;
+  if (autoBusy) { autoAgain = true; return; }
+  const t = today();
+  const planned = plannedFrom(t);
+  let pending = openTasksFor().filter(x => !planned.has(x.id));
+  if (!pending.length) return;
+  autoBusy = true; renderAiCard();
+  const carried = pending.filter(x => wasPlannedBefore(x.id, t)).length;
+  const placedAt = []; let by = "자동";
+  try {
+    for (const d of [t, addDays(t, 1)]) {
+      if (!pending.length) break;
+      const old = S.plans[d];
+      const keep = (old?.blocks || []).filter(b => S.tasks.some(x => x.id === b.taskId));
+      const res = await placeTasks(d, pending, keep);
+      if (!auth) return;
+      if (!res.blocks.length) continue;
+      if (res.by === "AI") by = "AI";
+      S.plans[d] = { blocks: [...keep, ...res.blocks].sort((a,b) => toMin(a.start) - toMin(b.start)), unscheduled: [], tip: res.tip || old?.tip || "", by: res.by, at: Date.now() };
+      const ids = new Set(res.blocks.map(b => b.taskId));
+      placedAt.push([d, ids.size]);
+      pending = pending.filter(x => !ids.has(x.id));
     }
-  } catch (e) { note = aiErrorText(e?.code); }
-  if (!plan) { plan = localPlan(d); plan.tip = `${note} 대신 중요도·마감 순으로 자동 배치했어요.`; }
+    if (S.plans[t]) S.plans[t].unscheduled = pending.map(x => x.id);
+    save(); render();
+    if (placedAt.length) {
+      const where = placedAt.map(([d, n]) => `${relDay(d)} ${n}개`).join(", ");
+      const lead = carried ? `못 끝낸 일 ${carried}개를 포함해 ` : "";
+      toast(`${by === "AI" ? "AI가 " : ""}${lead}할 일을 ${where} 빈 시간에 넣었어요`, { label: "보기", run: () => { view = placedAt[0][0]; go("today"); } });
+    } else if (pending.length) toast(`할 일 ${pending.length}개는 오늘·내일 빈 시간이 부족해 남겨 뒀어요`);
+  } finally {
+    autoBusy = false; renderAiCard();
+    if (autoAgain) { autoAgain = false; autoPlan(); }
+  }
+}
+
+/* 전체 다시 짜기: 그날 배치를 비우고 처음부터 */
+async function aiPlan(d) {
+  const btn = $("aiPlan");
+  const other = plannedFrom(today(), d);
+  const tasks = openTasksFor().filter(t => !other.has(t.id));
+  if (!tasks.length) { toast("배치할 할 일이 없어요. + 버튼으로 할 일을 먼저 추가해 주세요."); return; }
+  const free = freeGaps(d).reduce((n, [a,b]) => n + (b - a), 0);
+  if (free < Math.min(...tasks.map(t => t.minutes))) {
+    const next = addDays(d, 1);
+    toast(`${relDay(d) || dayLabel(d)}은 남은 빈 시간이 없어요`, { label: `${relDay(next) || "다음 날"}로 짜기`, run: () => { view = next; render(); aiPlan(next); } });
+    return;
+  }
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> 짜는 중';
+  const res = await placeTasks(d, tasks, []);
   if (!auth) return;
-  S.plans[d] = plan; save(); render();
-  btn.disabled = false; btn.textContent = "AI로 다시 짜기";
-  const placedN = new Set(plan.blocks.map(b => b.taskId)).size;
-  if (!placedN) { const next = addDays(d, 1); toast("넣을 수 있는 빈 시간이 없었어요", { label: `${relDay(next) || "다음 날"}로 짜기`, run: () => { view = next; render(); aiPlan(next); } }); }
-  else toast(`${plan.by === "AI" ? "AI가" : "자동으로"} 할 일 ${placedN}개를 배치했어요`);
+  const placed = new Set(res.blocks.map(b => b.taskId));
+  S.plans[d] = { blocks: res.blocks, unscheduled: tasks.filter(t => !placed.has(t.id)).map(t => t.id), tip: res.tip, by: res.by, at: Date.now() };
+  save(); render();
+  btn.disabled = false; btn.textContent = "전체 다시 짜기";
+  toast(placed.size ? `${res.by === "AI" ? "AI가" : "자동으로"} 할 일 ${placed.size}개를 다시 배치했어요` : "넣을 수 있는 빈 시간이 없었어요");
+  if (d === today()) autoPlan();
 }
 function conflicts(d) {
   const p = S.plans[d]; if (!p) return [];
   const busy = busyOn(d);
   return p.blocks.filter(b => busy.some(([x,y]) => toMin(b.start) < y && toMin(b.end) > x));
 }
+// 일정과 겹친 할 일 블록을 빼고, 빠진 할 일은 자동 배치로 다시 넣음
 function replanIfNeeded(d, reason) {
   const c = conflicts(d);
   if (!c.length) return 0;
-  const p = localPlan(d);
-  p.tip = `${reason} 때문에 겹친 할 일 ${new Set(c.map(b=>b.taskId)).size}개를 빈 시간으로 옮겼어요. 더 꼼꼼히 짜려면 AI로 다시 짜기를 눌러 보세요.`;
-  S.plans[d] = p;
+  if (!S.settings.autoPlan) {
+    const p = localPlan(d); p.tip = `${reason} 때문에 겹친 할 일을 빈 시간으로 옮겼어요.`; S.plans[d] = p; return c.length;
+  }
+  const bad = new Set(c.map(b => b.taskId));
+  S.plans[d].blocks = S.plans[d].blocks.filter(b => !bad.has(b.taskId));
+  S.plans[d].tip = `${reason} 때문에 겹친 할 일 ${bad.size}개를 다른 빈 시간으로 옮겼어요.`;
+  setTimeout(autoPlan, 0);
   return c.length;
 }
+const dropFuture = id => { const t0 = today(); for (const [k, p] of Object.entries(S.plans)) if (k > t0) p.blocks = (p.blocks||[]).filter(b => b.taskId !== id); };
 
 /* 급한 일정 문장 해석 */
 function localParse(text) {
@@ -828,9 +900,7 @@ function renderAlarm() {
 }
 
 function renderTasks() {
-  const p = S.plans[view];
-  const placed = new Map(); (p?.blocks || []).forEach(b => { if (!placed.has(b.taskId)) placed.set(b.taskId, b.start); });
-  const uns = new Set(p?.unscheduled || []);
+  const uns = new Set(S.plans[today()]?.unscheduled || []);
   $("taskCount").textContent = `${S.tasks.filter(t=>!t.done).length}개 남음`;
   $("fOpen").setAttribute("aria-pressed", String(taskFilter === "open"));
   $("fDone").setAttribute("aria-pressed", String(taskFilter === "done"));
@@ -843,12 +913,13 @@ function renderTasks() {
   }
   const PL = {1:"높음",2:"보통",3:"낮음"};
   list.innerHTML = items.map(t => {
-    const overdue = t.due && t.due < today() && !t.done;
-    const where = placed.has(t.id) ? `<span>· ${esc(placed.get(t.id))} 배치</span>` : uns.has(t.id) ? `<span class="unsched">· 자리 없음</span>` : "";
+    const late = overdue(t) && !t.done;
+    const ns = !t.done && nextSlot(t.id);
+    const where = ns ? `<span>· ${esc(relDay(ns.d) || ns.d.slice(5).replace("-","/"))} ${esc(ns.b.start)}</span>` : (!t.done && uns.has(t.id)) ? `<span class="unsched">· 자리 부족</span>` : "";
     return `<li class="${t.done ? "done" : ""}">
       <label class="check"><input type="checkbox" data-done="${esc(t.id)}" ${t.done ? "checked" : ""} aria-label="완료"></label>
       <button class="open" data-task="${esc(t.id)}"><span class="tt">${esc(t.title)}</span>${t.memo ? `<span class="memo">${esc(t.memo)}</span>` : ""}
-        <span class="tm"><span class="chip c-p${t.priority}">${PL[t.priority]}</span><span>${dur(t.minutes)}</span>${t.due ? `<span ${overdue ? 'class="unsched"' : ""}>마감 ${esc(t.due.slice(5).replace("-","/"))}</span>` : ""}${where}</span></button>
+        <span class="tm"><span class="chip c-p${t.priority}">${PL[t.priority]}</span><span>${dur(t.minutes)}</span>${t.due ? `<span ${late ? 'class="unsched"' : ""}>마감 ${esc(t.due.slice(5).replace("-","/"))}</span>` : ""}${where}</span></button>
       <span></span></li>`;
   }).join("");
 }
@@ -865,7 +936,7 @@ function renderTimeline() {
   const tl = $("timeline");
   if (rows.length === 1) {
     tl.innerHTML = `<div class="empty"><strong>${esc(dayLabel(view))}은 비어 있어요</strong>
-      <span>아래 <b>+</b> 버튼으로 수업 같은 일정과 할 일을 넣고 AI로 하루를 짜 보세요.</span>
+      <span>아래 <b>+</b> 버튼으로 수업 같은 일정과 할 일을 넣으면 AI가 빈 시간에 할 일을 알아서 넣어요.</span>
       <button id="loadSample" class="btn-sm">예시 일정으로 채워 보기</button></div>`;
     $("loadSample").onclick = loadSample;
   } else {
@@ -878,9 +949,11 @@ function renderTimeline() {
       }
       if (r.kind === "task") {
         const bad = conflictSet.has(r.t.id + r.b.start);
-        html += `<div class="slot"><div class="t">${fromMin(r.s)}</div><button class="item k-task ${r.t.done ? "k-done" : ""}" data-task="${esc(r.t.id)}">
+        html += `<div class="slot"><div class="t">${fromMin(r.s)}</div><div class="item k-task tblock ${r.t.done ? "k-done" : ""}">
+          <button class="tcheck" data-check="${esc(r.t.id)}" aria-pressed="${!!r.t.done}" aria-label="${r.t.done ? "완료 취소" : "완료"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+          <button class="tbody" data-task="${esc(r.t.id)}">
           <span class="title">${esc(r.t.title)}</span>${r.t.memo ? `<span class="memo">${esc(r.t.memo)}</span>` : ""}
-          <span class="meta"><span class="chip c-task">할 일 · ${esc(p.by)}</span><span>${fromMin(r.s)}–${fromMin(r.e)}</span>${bad ? '<span class="chip c-conflict">일정과 겹침</span>' : ""}</span></button></div>`;
+          <span class="meta"><span class="chip c-task">할 일 · ${esc(p.by)}</span><span>${fromMin(r.s)}–${fromMin(r.e)}</span>${bad ? '<span class="chip c-conflict">일정과 겹침</span>' : ""}</span></button></div></div>`;
       } else {
         const e = r.ev, sud = e.kind === "sudden";
         html += `<div class="slot"><div class="t">${esc(e.start)}</div><button class="item ${sud ? "k-sudden" : "k-fixed"}" data-edit="${esc(e.id)}">
@@ -891,20 +964,28 @@ function renderTimeline() {
     }
     tl.innerHTML = html;
   }
-  const tip = $("aiTip");
-  if (p) {
+  renderAiCard();
+}
+function renderAiCard() {
+  const p = S.plans[view], tip = $("aiTip");
+  const pending = openTasksFor().filter(x => !plannedFrom(today()).has(x.id)).length;
+  const btn = $("aiPlan");
+  if (autoBusy) { tip.innerHTML = '<span class="spin"></span> AI가 체크 안 된 할 일을 빈 시간에 넣는 중이에요…'; btn.disabled = true; return; }
+  btn.disabled = false;
+  const auto = S.settings.autoPlan;
+  if (p && (p.blocks||[]).length) {
     const u = (p.unscheduled || []).length;
-    tip.innerHTML = `<b>${esc(p.by === "AI" ? "AI 배치" : "자동 배치")}</b> · ${esc(p.tip || "빈 시간에 맞춰 배치했어요.")}${u ? ` <span class="unsched">(${u}개는 자리가 없어 남겨 뒀어요)</span>` : ""}`;
-    $("aiPlan").textContent = "AI로 다시 짜기"; $("clearPlan").hidden = false;
+    tip.innerHTML = `<b>${p.by === "AI" ? "AI 자동 배치" : "자동 배치"}</b> · ${esc(p.tip || "체크 안 된 할 일을 빈 시간에 넣었어요.")}${u ? ` <span class="unsched">(${u}개는 자리가 부족해요)</span>` : ""}`;
+  } else if (!auto && pending) {
+    tip.innerHTML = `자동 배치가 꺼져 있어요. 남은 할 일 <b>${pending}개</b>는 <b>전체 다시 짜기</b>로 넣을 수 있어요.`;
   } else {
-    const n = openTasksFor(view).length;
-    tip.innerHTML = n ? `남은 할 일 <b>${n}개</b>를 이날 빈 시간에 맞춰 넣어 드릴게요.` : "할 일을 추가하면 AI가 빈 시간에 맞춰 하루를 짜 줘요.";
-    $("aiPlan").textContent = "AI로 하루 짜기"; $("clearPlan").hidden = true;
+    tip.innerHTML = auto ? "할 일을 추가하면 <b>AI가 빈 시간에 알아서</b> 넣어요. 체크 안 한 일은 다음 날로 자동으로 넘어가요." : "자동 배치가 꺼져 있어요.";
   }
 }
 
 function renderSettings() {
   const st = S.settings;
+  $("autoSwitch").setAttribute("aria-checked", String(!!st.autoPlan));
   $("sPrep").value = st.prep; $("sTravel").value = st.travel; $("sMeal").value = st.meal;
   $("sDayStart").value = st.dayStart; $("sDayEnd").value = st.dayEnd; $("sFree").value = st.free; $("sEarliest").value = st.earliest;
 }
@@ -932,18 +1013,20 @@ function loadSample() {
     { id: uid(), title: "[예시] AI활용 프로젝트 기획서", minutes: 90, priority: 1, due: addDays(d, 1), done: false },
     { id: uid(), title: "[예시] 영어 단어 복습", minutes: 30, priority: 2, due: null, done: false },
     { id: uid(), title: "[예시] 헬스장", minutes: 60, priority: 3, due: null, done: false });
-  save(); render(); toast("예시를 넣었어요. AI로 하루 짜기를 눌러 보세요.");
+  save(); render(); toast("예시를 넣었어요. AI가 할 일을 빈 시간에 넣어 볼게요.");
+  setTimeout(autoPlan, 600);
 }
 
 /* ---------- 이벤트 처리 ---------- */
 $("wakeStrip").onclick = () => go("alarm");
 $("timeline").onclick = e => {
   if (e.target.closest("[data-goalarm]")) { go("alarm"); return; }
+  const ck = e.target.closest("[data-check]"); if (ck) { const t = S.tasks.find(x => x.id === ck.dataset.check); if (t) setDone(t.id, !t.done); return; }
   const ev = e.target.closest("[data-edit]"); if (ev) { openEventEdit(ev.dataset.edit); return; }
   const tk = e.target.closest("[data-task]"); if (tk) openTaskEdit(tk.dataset.task);
 };
 $("aiPlan").onclick = () => aiPlan(view);
-$("clearPlan").onclick = () => { const done = undoable("배치를 비웠어요"); delete S.plans[view]; save(); render(); done(); };
+$("autoSetting").onclick = () => go("settings");
 
 $("bfSwitch").onclick = () => { S.breakfast[view] = !hasBreakfast(view); save(); render();
   toast(hasBreakfast(view) ? "아침 먹는 걸로 기상 시간을 당겼어요" : `아침을 건너뛰고 ${+S.settings.meal}분 더 자요`); };
@@ -992,14 +1075,24 @@ $("taskForm").onsubmit = e => {
   const title = $("tkTitle").value.trim(); if (!title) { toast("할 일 이름을 적어 주세요"); return; }
   S.tasks.push({ id: uid(), title, minutes: +$("tkMin").value, priority: +$("tkPri").value, due: $("tkDue").value || null, done: false, memo: $("tkMemo").value.trim() });
   $("tkTitle").value = ""; $("tkDue").value = ""; $("tkMemo").value = "";
-  save(); closeSheet(); render(); toast("할 일을 추가했어요. 오늘 탭에서 AI로 하루를 짜 보세요.");
+  save(); closeSheet(); render();
+  if (S.settings.autoPlan) autoPlan(); else toast("할 일을 추가했어요");
 };
 
 $("taskList").onclick = e => { const b = e.target.closest("[data-task]"); if (b) openTaskEdit(b.dataset.task); };
 $("taskList").onchange = e => {
   const cb = e.target.closest("[data-done]");
-  if (cb) { const t = S.tasks.find(x => x.id === cb.dataset.done); if (t) { t.done = cb.checked; save(); render(); if (t.done) toast("완료했어요", { label: "되돌리기", run: () => { t.done = false; save(); render(); } }); } }
+  if (cb) setDone(cb.dataset.done, cb.checked);
 };
+
+function setDone(id, done) {
+  const t = S.tasks.find(x => x.id === id); if (!t) return;
+  t.done = done;
+  if (done) dropFuture(id);
+  save(); render();
+  if (done) toast("완료했어요", { label: "되돌리기", run: () => setDone(id, false) });
+  else autoPlan();
+}
 
 /* 일정 수정 */
 let editing = null;
@@ -1040,8 +1133,11 @@ function openTaskEdit(id) {
 }
 $("taskEditForm").onsubmit = e => {
   e.preventDefault(); if (!editingTask) return;
+  const changedLen = editingTask.minutes !== +$("teMin").value;
+  if (changedLen) { const id = editingTask.id, t0 = today(); for (const [k, p] of Object.entries(S.plans)) if (k >= t0) p.blocks = (p.blocks||[]).filter(b => b.taskId !== id); }
   Object.assign(editingTask, { title: $("teTitle").value.trim() || editingTask.title, minutes: +$("teMin").value, priority: +$("tePri").value, due: $("teDue").value || null, memo: $("teMemo").value.trim() });
   editingTask = null; closeSheet(); save(); render(); toast("저장했어요");
+  if (changedLen) autoPlan();
 };
 $("teDelete").onclick = () => {
   if (!editingTask) return;
@@ -1055,6 +1151,11 @@ $("teDelete").onclick = () => {
 const bindSetting = (id, key, num) => $(id).onchange = e => { const v = e.target.value; if (v === "") return; S.settings[key] = num ? Math.max(0, +v) : v; save(); render(); };
 bindSetting("sPrep","prep",1); bindSetting("sTravel","travel",1); bindSetting("sMeal","meal",1);
 bindSetting("sDayStart","dayStart"); bindSetting("sDayEnd","dayEnd"); bindSetting("sFree","free"); bindSetting("sEarliest","earliest");
+$("autoSwitch").onclick = () => {
+  S.settings.autoPlan = !S.settings.autoPlan; save(); renderSettings(); renderAiCard();
+  toast(S.settings.autoPlan ? "자동 배치를 켰어요" : "자동 배치를 껐어요");
+  if (S.settings.autoPlan) autoPlan();
+};
 $("resetAll").onclick = () => { $("resetConfirm").hidden = false; };
 $("resetNo").onclick = () => { $("resetConfirm").hidden = true; };
 $("resetYes").onclick = () => { const done = undoable("모든 데이터를 지웠어요"); S = DEFAULT(); $("resetConfirm").hidden = true; save(); renderSettings(); render(); done(); };
@@ -1114,6 +1215,8 @@ async function enterApp(isNew) {
   renderSettings(); go(["today","tasks","alarm","settings"].includes(last) ? last : "today");
   $("syncStatus").textContent = reachable ? "내 계정에 저장됨 · 다른 기기에서 로그인해도 그대로예요" : "오프라인 · 이 기기에 저장된 내용을 보여 줘요";
   if (auth.username === DEMO.username && !S.events.length && !S.tasks.length) loadSample();
+  lastDay = today();
+  autoPlan();
   if (isNew) toast(`${auth.username} 님, 환영해요. + 버튼으로 할 일부터 추가해 보세요.`);
 }
 function logout(msg) {
@@ -1129,8 +1232,12 @@ $("logoutBtn").onclick = async () => { if (dirty) await pushToServer(); logout()
   let saved = null; try { saved = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); } catch {}
   if (saved?.token && saved?.username) { auth = saved; enterApp(false); }
 })();
-setInterval(() => { if (auth && view === today()) { renderNow(); renderTimeline(); } }, 60000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && auth) { checkAlarm(); render(); } });
+function onNewDayCheck() {
+  if (!auth) return;
+  if (lastDay !== today()) { if (view === lastDay) view = today(); lastDay = today(); render(); autoPlan(); }
+}
+setInterval(() => { if (!auth) return; onNewDayCheck(); if (view === today()) { renderNow(); renderTimeline(); } }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && auth) { checkAlarm(); onNewDayCheck(); render(); autoPlan(); } });
 
 /* PWA */
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
