@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   const list = (Array.isArray(body(req).reminders) ? body(req).reminders : [])
     .filter(r => r && typeof r.key === "string" && /^[\w:.-]{1,80}$/.test(r.key) && Number.isFinite(r.at) && r.at > now + 20e3 && r.at < now + HORIZON)
     .slice(0, MAX)
-    .map(r => ({ key: r.key, at: Math.round(r.at), title: clip(r.title, 80), body: clip(r.body, 160) }));
+    .map(r => ({ key: r.key, at: Math.round(r.at), title: clip(r.title, 80), body: clip(r.body, 400) }));
   try {
     const map = Object.fromEntries(list.map(r => [r.key, r]));
     await redis("SET", `rem:${u}`, JSON.stringify(map), "EX", 8 * 86400);

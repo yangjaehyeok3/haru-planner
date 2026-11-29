@@ -918,7 +918,14 @@ function computeReminders() {
   }
   if (S.settings.wakeNotify) for (let i = 0; i < 7; i++) {
     const d = addDays(today(), i), wi = wakeInfo(d), at = ts(d, fromMin(wi.wake));
-    add(`w-${d}-${at}`, at, `일어날 시간이에요 · ${fromMin(wi.wake)}`, wi.first ? `첫 일정 ${wi.first.start} ${wi.first.title} · ${wi.bf ? "아침 먹는 날" : "아침 건너뛰는 날"}` : "오늘은 고정 일정이 없어요");
+    // 잠금 화면에서 바로 보는 오늘 하루: 일정 + 할 일을 시간순으로
+    const items = [...eventsOn(d).map(e => ({ s: e.start, t: e.title })),
+      ...(S.plans[d]?.blocks || []).map(b => { const tk = S.tasks.find(x => x.id === b.taskId); return tk && !tk.done ? { s: b.start, t: "할 일 " + tk.title } : null; }).filter(Boolean)]
+      .sort((a, b) => toMin(a.s) - toMin(b.s));
+    const shown = items.slice(0, 6).map(x => `${x.s} ${x.t}`);
+    if (items.length > 6) shown.push(`외 ${items.length - 6}개`);
+    const head = `${wi.bf ? "아침 먹는 날" : "아침 건너뛰는 날"} · 오늘 ${items.length ? items.length + "개" : "일정 없음"}`;
+    add(`w-${d}-${at}`, at, `좋은 아침이에요 · ${fromMin(wi.wake)} 기상`, [head, ...shown].join("\n"));
   }
   return out.sort((a, b) => a.at - b.at).slice(0, 80);
 }
