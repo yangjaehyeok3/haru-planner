@@ -56,6 +56,10 @@ h1,h2,h3{margin:0;text-wrap:balance}
 button{font:inherit;font-weight:600;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;min-height:44px}
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--fixed);outline-offset:2px}
+textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;min-height:76px;resize:vertical;line-height:1.5}
+textarea:focus-visible{outline:2px solid var(--fixed);outline-offset:2px}
+.memo{font-size:13px;color:var(--ink);opacity:.8;white-space:pre-line;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.memo::before{content:"메모 · ";color:var(--muted);font-weight:600}
 input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-width:0;width:100%;min-height:46px}
 input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--task);padding:0;flex:none}
 label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;display:grid;gap:5px}
@@ -95,11 +99,14 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
 .tab-add svg{width:28px;height:28px}
 
 /* 주간 날짜 줄 */
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.day{border:0;background:transparent;padding:6px 0;min-height:58px;display:grid;justify-items:center;gap:2px;border-radius:12px;color:var(--muted);font-weight:500}
+.week{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 24px) / 7);gap:4px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.week::-webkit-scrollbar{display:none}
+.day{scroll-snap-align:start;border:0;background:transparent;padding:6px 0;min-height:58px;display:grid;justify-items:center;gap:2px;border-radius:12px;color:var(--muted);font-weight:500}
 .day b{font-family:var(--font-mono);font-size:17px;color:var(--ink);font-weight:600}
 .day i{width:5px;height:5px;border-radius:50%;background:transparent;font-style:normal}
 .day.has i{background:var(--fixed)}
+.day.sun{color:var(--danger)}
+.day small{font-size:10px;line-height:1;color:var(--dawn);font-weight:700;min-height:10px}
 .day.today b{color:var(--dawn)}
 .day[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .day[aria-pressed="true"] b{color:var(--bg)}
@@ -256,8 +263,8 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
         <h1 id="todayTitle">오늘</h1>
         <div class="navbtns">
           <button class="pill" id="todayBtn">오늘</button>
-          <button class="icon-btn" id="prevWeek" aria-label="지난주"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-          <button class="icon-btn" id="nextWeek" aria-label="다음 주"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button class="icon-btn" id="prevWeek" aria-label="전날"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button class="icon-btn" id="nextWeek" aria-label="다음 날"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
       </div>
       <div class="week" id="week"></div>
@@ -400,6 +407,7 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
         <label>시작<input type="time" id="evStart" value="09:00" required></label>
         <label>끝<input type="time" id="evEnd" value="10:30" required></label>
       </div>
+      <label>메모 (선택)<textarea id="evMemo" maxlength="500" placeholder="장소, 준비물, 링크, 기억할 것…"></textarea></label>
       <label style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);font-weight:500"><input type="checkbox" id="evWeekly"> 매주 같은 요일 반복 (4주)</label>
       <button class="btn-block" type="submit" style="background:var(--fixed);border-color:var(--fixed);color:#fff">일정 추가</button>
     </form>
@@ -413,6 +421,7 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
         <label>중요도<select id="tkPri"><option value="1">높음</option><option value="2" selected>보통</option><option value="3">낮음</option></select></label>
       </div>
       <label>마감 (선택)<input type="date" id="tkDue"></label>
+      <label>메모 (선택)<textarea id="tkMemo" maxlength="500" placeholder="참고 자료, 세부 할 일…"></textarea></label>
       <button class="btn-task btn-block" type="submit">할 일 추가</button>
     </form>
   </div>
@@ -428,6 +437,7 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
       <label>시작<input type="time" id="shStart" required></label>
       <label>끝<input type="time" id="shEnd" required></label>
     </div>
+    <label>메모<textarea id="shMemo" maxlength="500" placeholder="장소, 준비물, 링크, 기억할 것…"></textarea></label>
     <p class="hint" id="shNote"></p>
     <button type="submit" class="btn-task btn-block">저장</button>
     <button type="button" id="shDelete" class="btn-danger btn-block">일정 삭제</button>
@@ -447,6 +457,7 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
       <label>중요도<select id="tePri"><option value="1">높음</option><option value="2">보통</option><option value="3">낮음</option></select></label>
     </div>
     <label>마감 (선택)<input type="date" id="teDue"></label>
+    <label>메모<textarea id="teMemo" maxlength="500" placeholder="참고 자료, 세부 할 일…"></textarea></label>
     <button type="submit" class="btn-task btn-block">저장</button>
     <button type="button" id="teDelete" class="btn-danger btn-block">할 일 삭제</button>
   </form>
@@ -758,21 +769,44 @@ $("addBtn").onclick = () => openAdd();
 $("addTaskBtn").onclick = () => openAdd("task");
 
 /* ---------- 렌더 ---------- */
-function renderWeek() {
-  const d0 = new Date(view + "T00:00"); const mon = addDays(view, -((d0.getDay() + 6) % 7));
-  const days = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
-  const busy = new Set(S.events.map(e => e.date));
+// 날짜 줄: 오늘이 맨 왼쪽. 옆으로 밀어서 넘기고, 화살표는 하루씩 이동
+let strip = null; // {from, to, builtOn}
+function buildStrip(anchor) {
+  const from = addDays(anchor, -30), to = addDays(anchor, 120);
+  const days = []; for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);
   $("week").innerHTML = days.map(d => {
     const dt = new Date(d + "T00:00");
-    return `<button class="day${d === today() ? " today" : ""}${busy.has(d) ? " has" : ""}" data-day="${d}" aria-pressed="${d === view}" aria-label="${esc(dayLabel(d))}">${WD[dt.getDay()]}<b>${dt.getDate()}</b><i></i></button>`;
+    return `<button class="day${dt.getDay() === 0 ? " sun" : ""}" data-day="${d}">${WD[dt.getDay()]}<b>${dt.getDate()}</b><small>${dt.getDate() === 1 ? (dt.getMonth()+1) + "월" : ""}</small><i></i></button>`;
   }).join("");
+  strip = { from, to, builtOn: today() };
+}
+function scrollStripTo(d, align, smooth) {
+  const w = $("week"), el = w.querySelector(`[data-day="${d}"]`); if (!el) return;
+  const left = el.offsetLeft, right = left + el.offsetWidth;
+  let target = null;
+  if (align === "start") target = left;
+  else if (left < w.scrollLeft) target = left;
+  else if (right > w.scrollLeft + w.clientWidth) target = right - w.clientWidth;
+  if (target != null) w.scrollTo({ left: target, behavior: smooth && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+}
+function renderWeek(opts = {}) {
+  let rebuilt = false;
+  if (!strip || strip.builtOn !== today() || view < strip.from || view > strip.to) { buildStrip(view < today() ? view : today()); rebuilt = true; }
+  const busy = new Set(S.events.map(e => e.date)), t = today();
+  $("week").querySelectorAll("[data-day]").forEach(b => {
+    const d = b.dataset.day;
+    b.classList.toggle("today", d === t); b.classList.toggle("has", busy.has(d));
+    b.setAttribute("aria-pressed", String(d === view)); b.setAttribute("aria-label", dayLabel(d));
+  });
+  if (rebuilt || opts.toToday) requestAnimationFrame(() => scrollStripTo(view === t || opts.toToday ? t : view, "start", false));
+  else requestAnimationFrame(() => scrollStripTo(view, "nearest", true));
   const dv = new Date(view + "T00:00"), rel = relDay(view);
   $("todayTitle").innerHTML = `${rel ? `<small>${rel}</small>` : `<small>&nbsp;</small>`}${dv.getMonth()+1}월 ${dv.getDate()}일 ${WD[dv.getDay()]}요일`;
 }
 $("week").onclick = e => { const b = e.target.closest("[data-day]"); if (b) { view = b.dataset.day; render(); } };
-$("prevWeek").onclick = () => { view = addDays(view, -7); render(); };
-$("nextWeek").onclick = () => { view = addDays(view, 7); render(); };
-$("todayBtn").onclick = () => { view = today(); render(); };
+$("prevWeek").onclick = () => { view = addDays(view, -1); render(); };
+$("nextWeek").onclick = () => { view = addDays(view, 1); render(); };
+$("todayBtn").onclick = () => { view = today(); renderWeek({ toToday: true }); renderNow(); renderAlarm(); renderTimeline(); renderTasks(); };
 
 function renderAlarm() {
   const wi = wakeInfo(view), st = S.settings;
@@ -813,7 +847,7 @@ function renderTasks() {
     const where = placed.has(t.id) ? `<span>· ${esc(placed.get(t.id))} 배치</span>` : uns.has(t.id) ? `<span class="unsched">· 자리 없음</span>` : "";
     return `<li class="${t.done ? "done" : ""}">
       <label class="check"><input type="checkbox" data-done="${esc(t.id)}" ${t.done ? "checked" : ""} aria-label="완료"></label>
-      <button class="open" data-task="${esc(t.id)}"><span class="tt">${esc(t.title)}</span>
+      <button class="open" data-task="${esc(t.id)}"><span class="tt">${esc(t.title)}</span>${t.memo ? `<span class="memo">${esc(t.memo)}</span>` : ""}
         <span class="tm"><span class="chip c-p${t.priority}">${PL[t.priority]}</span><span>${dur(t.minutes)}</span>${t.due ? `<span ${overdue ? 'class="unsched"' : ""}>마감 ${esc(t.due.slice(5).replace("-","/"))}</span>` : ""}${where}</span></button>
       <span></span></li>`;
   }).join("");
@@ -845,12 +879,12 @@ function renderTimeline() {
       if (r.kind === "task") {
         const bad = conflictSet.has(r.t.id + r.b.start);
         html += `<div class="slot"><div class="t">${fromMin(r.s)}</div><button class="item k-task ${r.t.done ? "k-done" : ""}" data-task="${esc(r.t.id)}">
-          <span class="title">${esc(r.t.title)}</span>
+          <span class="title">${esc(r.t.title)}</span>${r.t.memo ? `<span class="memo">${esc(r.t.memo)}</span>` : ""}
           <span class="meta"><span class="chip c-task">할 일 · ${esc(p.by)}</span><span>${fromMin(r.s)}–${fromMin(r.e)}</span>${bad ? '<span class="chip c-conflict">일정과 겹침</span>' : ""}</span></button></div>`;
       } else {
         const e = r.ev, sud = e.kind === "sudden";
         html += `<div class="slot"><div class="t">${esc(e.start)}</div><button class="item ${sud ? "k-sudden" : "k-fixed"}" data-edit="${esc(e.id)}">
-          <span class="title">${esc(e.title)}</span>
+          <span class="title">${esc(e.title)}</span>${e.memo ? `<span class="memo">${esc(e.memo)}</span>` : ""}
           <span class="meta"><span class="chip ${sud ? "c-sudden" : "c-fixed"}">${sud ? "급한 일정" : "고정"}</span>${e.changed ? `<span class="chip c-changed">변경됨</span><span>원래 ${esc(e.orig)}</span>` : ""}<span>${esc(e.start)}–${esc(e.end)}</span></span></button></div>`;
       }
       lastEnd = Math.max(lastEnd ?? 0, r.e);
@@ -947,17 +981,17 @@ $("eventForm").onsubmit = e => {
   if (!title) { toast("일정 이름을 적어 주세요"); return; }
   if (!(toMin(en) > toMin(s))) { toast("끝나는 시간이 시작보다 늦어야 해요"); return; }
   const n = $("evWeekly").checked ? 4 : 1;
-  for (let i = 0; i < n; i++) S.events.push({ id: uid(), date: addDays(d, i * 7), title, start: s, end: en, kind: "fixed" });
+  for (let i = 0; i < n; i++) S.events.push({ id: uid(), date: addDays(d, i * 7), title, start: s, end: en, kind: "fixed", memo: $("evMemo").value.trim() });
   const moved = replanIfNeeded(d, `새 일정 ‘${title}’`);
-  view = d; $("evTitle").value = ""; $("evWeekly").checked = false;
+  view = d; $("evTitle").value = ""; $("evMemo").value = ""; $("evWeekly").checked = false;
   save(); closeSheet(); go("today");
   toast(`‘${title}’ 일정을 추가했어요${n > 1 ? " (4주 반복)" : ""}${moved ? " · 겹친 할 일을 옮겼어요" : ""}`);
 };
 $("taskForm").onsubmit = e => {
   e.preventDefault();
   const title = $("tkTitle").value.trim(); if (!title) { toast("할 일 이름을 적어 주세요"); return; }
-  S.tasks.push({ id: uid(), title, minutes: +$("tkMin").value, priority: +$("tkPri").value, due: $("tkDue").value || null, done: false });
-  $("tkTitle").value = ""; $("tkDue").value = "";
+  S.tasks.push({ id: uid(), title, minutes: +$("tkMin").value, priority: +$("tkPri").value, due: $("tkDue").value || null, done: false, memo: $("tkMemo").value.trim() });
+  $("tkTitle").value = ""; $("tkDue").value = ""; $("tkMemo").value = "";
   save(); closeSheet(); render(); toast("할 일을 추가했어요. 오늘 탭에서 AI로 하루를 짜 보세요.");
 };
 
@@ -971,7 +1005,7 @@ $("taskList").onchange = e => {
 let editing = null;
 function openEventEdit(id) {
   editing = S.events.find(x => x.id === id); if (!editing) return;
-  $("shTitle").value = editing.title; $("shDate").value = editing.date; $("shStart").value = editing.start; $("shEnd").value = editing.end;
+  $("shTitle").value = editing.title; $("shMemo").value = editing.memo || ""; $("shDate").value = editing.date; $("shStart").value = editing.start; $("shEnd").value = editing.end;
   $("shNote").textContent = "시간을 바꾸면 ‘변경됨’으로 표시되고, 겹치는 할 일은 자동으로 옮겨져요.";
   openSheet("eventSheet");
 }
@@ -982,11 +1016,12 @@ $("sheetForm").onsubmit = e => {
   const oldDate = editing.date;
   const moved = editing.start !== s || editing.end !== en || editing.date !== d;
   if (moved && !editing.changed) { editing.orig = `${editing.date === d ? "" : editing.date.slice(5).replace("-","/") + " "}${editing.start}–${editing.end}`; editing.changed = true; }
-  Object.assign(editing, { title: $("shTitle").value.trim() || editing.title, start: s, end: en, date: d });
+  const memoChanged = (editing.memo || "") !== $("shMemo").value.trim();
+  Object.assign(editing, { title: $("shTitle").value.trim() || editing.title, start: s, end: en, date: d, memo: $("shMemo").value.trim() });
   const n = replanIfNeeded(d, `바뀐 일정 ‘${editing.title}’`);
   if (oldDate !== d && S.plans[oldDate]) replanIfNeeded(oldDate, "일정 변경");
   editing = null; closeSheet(); view = d; save(); render();
-  toast(moved ? `일정을 바꿨어요${n ? " · 겹친 할 일을 옮겼어요" : ""}` : "저장했어요");
+  toast(moved ? `일정을 바꿨어요${n ? " · 겹친 할 일을 옮겼어요" : ""}` : memoChanged ? "메모를 저장했어요" : "저장했어요");
 };
 $("shDelete").onclick = () => {
   if (!editing) return;
@@ -1000,12 +1035,12 @@ function openTaskEdit(id) {
   editingTask = S.tasks.find(x => x.id === id); if (!editingTask) return;
   $("teTitle").value = editingTask.title; $("teMin").value = String(editingTask.minutes);
   if ($("teMin").value !== String(editingTask.minutes)) { const o = new Option(dur(editingTask.minutes), editingTask.minutes); $("teMin").add(o); $("teMin").value = String(editingTask.minutes); }
-  $("tePri").value = String(editingTask.priority); $("teDue").value = editingTask.due || "";
+  $("tePri").value = String(editingTask.priority); $("teDue").value = editingTask.due || ""; $("teMemo").value = editingTask.memo || "";
   openSheet("taskSheet");
 }
 $("taskEditForm").onsubmit = e => {
   e.preventDefault(); if (!editingTask) return;
-  Object.assign(editingTask, { title: $("teTitle").value.trim() || editingTask.title, minutes: +$("teMin").value, priority: +$("tePri").value, due: $("teDue").value || null });
+  Object.assign(editingTask, { title: $("teTitle").value.trim() || editingTask.title, minutes: +$("teMin").value, priority: +$("tePri").value, due: $("teDue").value || null, memo: $("teMemo").value.trim() });
   editingTask = null; closeSheet(); save(); render(); toast("저장했어요");
 };
 $("teDelete").onclick = () => {
