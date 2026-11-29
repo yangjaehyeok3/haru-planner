@@ -980,7 +980,7 @@ function renderPicker() {
   const box = $("calPicker"), [cy, cm] = calMonth.split("-").map(Number), now = new Date();
   if (calMode === "month") {
     const has = monthsWithItems(pickYear);
-    $("calH").textContent = `${pickYear}년`;
+    $("calH").textContent = "월 고르기";
     box.innerHTML = `<div class="picker-head">
         <button class="icon-btn" data-py="-1" aria-label="이전 해"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
         <button class="yr" data-mode="year" aria-label="연도 고르기">${pickYear}년 ⌄</button>
@@ -988,10 +988,10 @@ function renderPicker() {
       <div class="picker-grid">${Array.from({ length: 12 }, (_, i) => i + 1).map(m =>
         `<button data-pm="${m}" aria-pressed="${pickYear === cy && m === cm}" class="${pickYear === now.getFullYear() && m === now.getMonth() + 1 ? "now" : ""}">${m}월<span class="dots">${has.has(m) ? '<i class="dot d-fixed"></i>' : ""}</span></button>`).join("")}</div>`;
   } else {
-    $("calH").textContent = `${yearBase}–${yearBase + 11}`;
+    $("calH").textContent = "연도 고르기";
     box.innerHTML = `<div class="picker-head">
         <button class="icon-btn" data-yb="-12" aria-label="이전 12년"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <span class="hint">연도를 고르세요</span>
+        <span class="yr" style="cursor:default">${yearBase}–${yearBase + 11}</span>
         <button class="icon-btn" data-yb="12" aria-label="다음 12년"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
       <div class="picker-grid">${Array.from({ length: 12 }, (_, i) => yearBase + i).map(y =>
         `<button data-pyr="${y}" aria-pressed="${y === pickYear}" class="${y === now.getFullYear() ? "now" : ""}">${y}</button>`).join("")}</div>`;
