@@ -48,7 +48,7 @@ function extractJson(text) {
 }
 
 // Groq 무료 API (OpenAI 호환). GROQ_API_KEY가 있으면 Groq를 먼저 씁니다.
-const GROQ_MODELS = (process.env.GROQ_MODEL || "llama-3.3-70b-versatile,openai/gpt-oss-120b,llama-3.1-8b-instant").split(",").map(s => s.trim()).filter(Boolean);
+const GROQ_MODELS = (process.env.GROQ_MODEL || "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b").split(",").map(s => s.trim()).filter(Boolean);
 async function groq(prompt) {
   let last = null;
   for (const model of GROQ_MODELS) {
