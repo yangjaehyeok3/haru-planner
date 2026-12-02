@@ -1,5 +1,5 @@
 // 로그인 · 회원가입 · 로그인 확인
-import { redis, hashPassword, checkPassword, makeToken, readToken, body, clientIp, allow } from "./_lib.js";
+import { sql, hashPassword, checkPassword, makeToken, readToken, body, clientIp, allow } from "./_lib.js";
 
 const USER_RE = /^[a-z0-9_]{3,20}$/;
 
@@ -27,15 +27,19 @@ export default async function handler(req, res) {
     if (action === "signup") {
       if (!(await allow(`rl:signup:${ip}`, 5, 3600))) { res.status(429).json({ error: "too_many" }); return; }
       const { salt, hash } = hashPassword(password);
-      const ok = await redis("SET", `user:${username}`, JSON.stringify({ salt, hash, created: Date.now() }), "NX");
-      if (ok !== "OK") { res.status(409).json({ error: "taken" }); return; }
+      const created = await sql().begin(async tx => {
+        const [u] = await tx`insert into users (username, password_hash, password_salt) values (${username}, ${hash}, ${salt}) on conflict (username) do nothing returning id`;
+        if (!u) return false;
+        await tx`insert into profiles (user_id, event_remind_min, task_remind_min) values (${u.id}, 10, 0)`;
+        return true;
+      });
+      if (!created) { res.status(409).json({ error: "taken" }); return; }
       res.status(200).json({ token: makeToken(username), username });
       return;
     }
 
-    const raw = await redis("GET", `user:${username}`);
-    const user = raw ? JSON.parse(raw) : null;
-    if (!user || !checkPassword(password, user.salt, user.hash)) { res.status(401).json({ error: "wrong" }); return; }
+    const [user] = await sql()`select password_hash, password_salt from users where username = ${username}`;
+    if (!user || !checkPassword(password, user.password_salt, user.password_hash)) { res.status(401).json({ error: "wrong" }); return; }
     res.status(200).json({ token: makeToken(username), username });
   } catch (e) {
     res.status(500).json({ error: "server_error" });

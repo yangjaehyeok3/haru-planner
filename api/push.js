@@ -1,5 +1,5 @@
 // 이 기기에서 알림 받기 등록 · 해제 · 테스트
-import { redis, readToken, body, pushToUser, allow } from "./_lib.js";
+import { sql, userId, readToken, body, pushToUser, allow } from "./_lib.js";
 
 export default async function handler(req, res) {
   if (req.method === "GET") { res.status(200).json({ publicKey: process.env.VAPID_PUBLIC_KEY || "" }); return; }
@@ -8,20 +8,19 @@ export default async function handler(req, res) {
   if (req.method !== "POST") { res.status(405).json({ error: "method" }); return; }
   const b = body(req);
   try {
+    const id = await userId(u);
+    if (!id) { res.status(401).json({ error: "login_required" }); return; }
     if (b.action === "subscribe") {
       const s = b.subscription;
-      if (!s || typeof s.endpoint !== "string" || !/^https:\/\//.test(s.endpoint) || !s.keys?.p256dh || !s.keys?.auth) { res.status(400).json({ error: "bad_subscription" }); return; }
-      const clean = { endpoint: s.endpoint, keys: { p256dh: String(s.keys.p256dh), auth: String(s.keys.auth) } };
-      // 같은 기기가 다른 계정에 묶여 있으면 그 계정에서는 빼기
-      const prev = await redis("GET", `subowner:${s.endpoint}`);
-      if (prev && prev !== u) await redis("HDEL", `subs:${prev}`, s.endpoint);
-      await redis("HSET", `subs:${u}`, s.endpoint, JSON.stringify(clean));
-      await redis("SET", `subowner:${s.endpoint}`, u);
+      if (!s || typeof s.endpoint !== "string" || !/^https:\/\//.test(s.endpoint) || s.endpoint.length > 1000 || !s.keys?.p256dh || !s.keys?.auth) { res.status(400).json({ error: "bad_subscription" }); return; }
+      // 한 기기는 한 계정에만: 다른 계정에 묶여 있었으면 이 계정으로 옮김
+      await sql()`insert into push_devices (endpoint, user_id, p256dh, auth) values (${s.endpoint}, ${id}, ${String(s.keys.p256dh)}, ${String(s.keys.auth)})
+        on conflict (endpoint) do update set user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth`;
       res.status(200).json({ ok: true });
       return;
     }
     if (b.action === "unsubscribe") {
-      if (typeof b.endpoint === "string") { await redis("HDEL", `subs:${u}`, b.endpoint); await redis("DEL", `subowner:${b.endpoint}`); }
+      if (typeof b.endpoint === "string") await sql()`delete from push_devices where endpoint = ${b.endpoint} and user_id = ${id}`;
       res.status(200).json({ ok: true });
       return;
     }

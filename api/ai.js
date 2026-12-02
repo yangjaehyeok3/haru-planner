@@ -1,4 +1,6 @@
-import { readToken, allow } from "./_lib.js";
+import { readToken, allow, sql } from "./_lib.js";
+
+const PEAK = { morning: "오전(5–12시)", afternoon: "오후(12–17시)", evening: "저녁(17–22시)", night: "밤(22시 이후)" };
 
 // Vercel 서버리스 함수: 브라우저는 일정 데이터만 보내고, 프롬프트와 API 키는 서버에만 있습니다.
 // 무료 AI API: Groq(GROQ_API_KEY) 또는 Google Gemini(GEMINI_API_KEY)
@@ -7,13 +9,14 @@ const MODELS = (process.env.GEMINI_MODEL || "gemini-flash-latest,gemini-2.5-flas
 const clip = (v, n) => String(v ?? "").slice(0, n);
 const isTime = v => /^\d{2}:\d{2}$/.test(String(v));
 
-function planPrompt(b) {
+function planPrompt(b, me = {}) {
+  const factor = Number(me.duration_factor) || 1;
   const events = (Array.isArray(b.events) ? b.events : []).slice(0, 40)
     .map(e => ({ title: clip(e.title, 60), start: clip(e.start, 5), end: clip(e.end, 5) }));
   const gaps = (Array.isArray(b.gaps) ? b.gaps : []).slice(0, 40)
     .filter(g => Array.isArray(g) && isTime(g[0]) && isTime(g[1]));
   const tasks = (Array.isArray(b.tasks) ? b.tasks : []).slice(0, 40).map(t => ({
-    id: clip(t.id, 20), title: clip(t.title, 80), minutes: Math.min(600, Math.max(5, +t.minutes || 30)),
+    id: clip(t.id, 20), title: clip(t.title, 80), minutes: Math.min(600, Math.max(5, Math.round((+t.minutes || 30) * factor / 5) * 5)),
     priority: [1, 2, 3].includes(+t.priority) ? +t.priority : 2, due: t.due ? clip(t.due, 10) : null,
   }));
   return `너는 대학생의 일정 관리 비서야. ${clip(b.date, 10)} (${clip(b.weekday, 1)}요일) 하루에 할 일을 시간표로 배치해 줘.
@@ -22,9 +25,12 @@ function planPrompt(b) {
 고정 일정(이 시간에는 배치 금지): ${JSON.stringify(events)}
 배치 가능한 빈 시간대: ${JSON.stringify(gaps)}
 할 일 목록(priority 1=높음): ${JSON.stringify(tasks)}
+이 사용자에 대해 기록에서 배운 것:
+- ${factor !== 1 ? `할 일이 예상보다 평균 ${factor}배 걸려요. 위 minutes에는 이미 반영돼 있어요.` : "아직 시간 보정 기록이 부족해요."}
+- ${me.focus_peak ? `할 일을 주로 ${PEAK[me.focus_peak]}에 끝내요. 이 시간대가 집중이 잘 되는 때예요.` : "아직 집중 시간대 기록이 부족해요. 오전·이른 오후를 집중 시간으로 봐요."}
 규칙:
 - 반드시 빈 시간대 안에만 배치하고 블록끼리 겹치지 않게.
-- 중요도 높고 마감이 가까운 일을 집중이 잘 되는 시간(오전·이른 오후)에 먼저.
+- 중요도 높고 마감이 가까운 일을 이 사용자가 집중이 잘 되는 시간대에 먼저.
 - 90분 넘는 일은 쉬는 시간을 두고 나눠도 돼 (같은 id로 여러 블록). 나눈 블록은 하나가 최소 30분 이상이어야 해. 30분보다 짧은 자투리 시간에는 넣지 마.
 - 블록 사이에 10분 이상 여유. 점심(12~13시)·저녁(18~19시)은 가능하면 비워 둬.
 - "이미 배치된 할 일"도 고정 일정처럼 피해서 배치해.
@@ -102,7 +108,9 @@ export default async function handler(req, res) {
   if (kind !== "plan" && kind !== "parse") { res.status(400).json({ error: "kind는 plan 또는 parse" }); return; }
 
   try {
-    const prompt = kind === "plan" ? planPrompt(body) : parsePrompt(body);
+    let me = {};
+    if (kind === "plan") { try { [me = {}] = await sql()`select p.duration_factor, p.focus_peak from profiles p join users u on u.id = p.user_id where u.username = ${user}`; } catch {} }
+    const prompt = kind === "plan" ? planPrompt(body, me) : parsePrompt(body);
     let out = process.env.GROQ_API_KEY ? await groq(prompt) : { ok: false, status: 0, message: "" };
     if (!out.ok && process.env.GEMINI_API_KEY) out = await gemini(prompt);
     if (!out.ok) {

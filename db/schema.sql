@@ -1,0 +1,109 @@
+-- 2-morrow 데이터 설계 (Supabase / PostgreSQL)
+-- 원칙: 앱 기능이나 개인 맞춤에 실제로 쓰는 칸만 둔다. 이메일·실명·전화번호·위치는 받지 않는다.
+
+-- 계정
+create table if not exists users (
+  id            uuid primary key default gen_random_uuid(),
+  username      text not null unique check (username ~ '^[a-z0-9_]{3,20}$'),
+  password_hash text not null,            -- scrypt 해시 (원문 비밀번호는 저장하지 않음)
+  password_salt text not null,
+  created_at    timestamptz not null default now()
+);
+
+-- 개인 설정 + AI가 기록에서 배운 값
+create table if not exists profiles (
+  user_id           uuid primary key references users(id) on delete cascade,
+  prep_min          int  not null default 30,     -- 준비 시간
+  travel_min        int  not null default 30,     -- 첫 일정까지 이동 시간
+  breakfast_min     int  not null default 20,     -- 아침식사 시간
+  default_breakfast boolean not null default true,
+  day_start         time not null default '08:00',-- 할 일을 넣을 수 있는 시간 시작
+  day_end           time not null default '23:00',
+  free_wake         time not null default '08:30',-- 일정 없는 날 기상
+  earliest_wake     time not null default '05:30',
+  auto_plan         boolean not null default true,
+  notify            boolean not null default false,
+  wake_notify       boolean not null default true,
+  event_remind_min  int,                           -- 일정 기본 알림 (null = 끔)
+  task_remind_min   int,
+  duration_factor   numeric(3,2) not null default 1.00, -- 학습: 예상 대비 실제 걸린 시간 배율
+  timezone          text not null default 'Asia/Seoul',
+  focus_peak        text check (focus_peak in ('morning','afternoon','evening','night')), -- 학습: 할 일을 주로 끝내는 시간대
+  updated_at        timestamptz not null default now()
+);
+
+-- 일정 (고정 / 급한 일정)
+create table if not exists events (
+  id            text primary key,
+  user_id       uuid not null references users(id) on delete cascade,
+  date          date not null,
+  start_time    time not null,
+  end_time      time not null check (end_time > start_time),
+  title         text not null,
+  kind          text not null default 'fixed' check (kind in ('fixed','sudden')),
+  memo          text not null default '',
+  remind_min    int,           -- null = 기본값 따름, -1 = 알림 끔
+  original_time text,          -- 바뀐 일정이면 원래 시간 (예: '10:30–12:00')
+  series_id     text,          -- 요일 반복으로 함께 만든 일정 묶음
+  created_at    timestamptz not null default now()
+);
+create index if not exists events_user_date on events (user_id, date);
+
+-- 할 일 (날짜에 묶이지 않음, 언제 할지는 task_blocks)
+create table if not exists tasks (
+  id          text primary key,
+  user_id     uuid not null references users(id) on delete cascade,
+  title       text not null,
+  est_min     int  not null check (est_min between 5 and 600), -- 예상 시간
+  priority    smallint not null default 2 check (priority between 1 and 3),
+  due_date    date,
+  memo        text not null default '',
+  remind_min  int,
+  done_at     timestamptz,     -- 완료 시각 (학습: 집중 시간대)
+  feel        text check (feel in ('shorter','same','longer')), -- 학습: 예상 대비 체감 시간
+  carry_count int not null default 0, -- 학습: 다음 날로 미뤄진 횟수
+  created_at  timestamptz not null default now()
+);
+create index if not exists tasks_user on tasks (user_id, done_at);
+
+-- AI/자동 배치 결과: 할 일을 어느 날 몇 시에 할지
+create table if not exists task_blocks (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null references users(id) on delete cascade,
+  task_id    text not null references tasks(id) on delete cascade,
+  date       date not null,
+  start_time time not null,
+  end_time   time not null check (end_time > start_time),
+  placed_by  text not null default 'AI' check (placed_by in ('AI','자동'))
+);
+create index if not exists task_blocks_user_date on task_blocks (user_id, date);
+
+-- 날짜별 기록: 아침식사 여부, 그날 AI 조언
+create table if not exists day_logs (
+  user_id   uuid not null references users(id) on delete cascade,
+  date      date not null,
+  breakfast boolean,
+  plan_tip  text,
+  primary key (user_id, date)
+);
+
+-- 알림 받을 기기 (웹 푸시 구독)
+create table if not exists push_devices (
+  endpoint   text primary key,
+  user_id    uuid not null references users(id) on delete cascade,
+  p256dh     text not null,
+  auth       text not null,
+  created_at timestamptz not null default now()
+);
+
+-- 서버만 접근: Supabase 공개 API(anon 키)로는 읽거나 쓸 수 없게 막음
+alter table users        enable row level security;
+alter table profiles     enable row level security;
+alter table events       enable row level security;
+alter table tasks        enable row level security;
+alter table task_blocks  enable row level security;
+alter table day_logs     enable row level security;
+alter table push_devices enable row level security;
+
+-- 이후 추가된 칸 (이미 만든 DB용)
+alter table events add column if not exists series_id text;

@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "@upstash/qstash": "^2.13.0",
+    "postgres": "^3.4.10",
     "web-push": "^3.6.7"
   }
 }

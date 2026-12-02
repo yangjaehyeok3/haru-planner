@@ -158,7 +158,23 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
 .chev{color:var(--muted);width:18px;height:18px;flex:none}
 
 /* AI 카드 */
-.ai-card{display:grid;gap:10px}
+.ai-line{display:flex;align-items:flex-start;gap:10px;padding:2px 2px 0}
+.ai-line .ai-tip{flex:1;min-width:0;font-size:13px;color:var(--muted)}
+.ai-line .ai-tip b{color:var(--task)}
+.link-btn{border:0;background:transparent;min-height:0;padding:0 2px;font-size:13px;color:var(--fixed);flex:none;text-decoration:underline;text-underline-offset:3px}
+.feel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabbar) + var(--safe-b) + 14px);z-index:61;width:min(520px,calc(100% - 32px));background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.feel p{margin:0;font-size:14px}
+.feel .row button{min-height:40px;font-size:14px}
+.repeat{display:grid;gap:10px;background:var(--bg);border-radius:12px;padding:12px}
+.wdpick{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wdpick button{min-height:44px;padding:0;border-radius:12px;font-size:15px;background:var(--surface)}
+.wdpick button.sun{color:var(--danger)}
+.wdpick button[aria-pressed="true"]{background:var(--fixed);border-color:var(--fixed);color:var(--surface)}
+.insight{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.insight li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;font-size:14px}
+.insight li b{display:block}
+.insight li span.v{font-family:var(--font-mono);font-weight:600;color:var(--task);min-width:46px;text-align:center;background:var(--task-soft);border-radius:8px;padding:2px 6px}
+.insight .hint{margin-top:2px}
 .ai-tip{font-size:14px;margin:0}
 .ai-tip b{color:var(--task)}
 .unsched{color:var(--danger);font-weight:600}
@@ -330,12 +346,9 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
         <span class="wl"><b>기상</b><span id="stripNote"></span></span>
         <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
-      <div class="card ai-card">
+      <div class="ai-line" id="aiLine">
         <p class="ai-tip" id="aiTip"></p>
-        <div class="row" id="aiActions">
-          <button class="btn-sm" id="aiPlan">전체 다시 짜기</button>
-          <button class="btn-sm btn-ghost" id="autoSetting">자동 배치 설정</button>
-        </div>
+        <button class="link-btn" id="aiPlan">다시 짜기</button>
       </div>
       <div class="timeline" id="timeline"></div>
     </div>
@@ -410,6 +423,8 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
         <div class="list-row"><span><b id="whoName"></b> 님</span><button class="btn-sm" id="logoutBtn">로그아웃</button></div>
         <div class="status" id="syncStatus">불러오는 중…</div>
       </div>
+      <p class="section-label">AI가 배운 나</p>
+      <div class="card"><ul class="insight" id="insightList"></ul></div>
       <p class="section-label">알림</p>
       <div class="card">
         <div class="toggle">
@@ -486,14 +501,26 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
     </form>
     <form id="eventForm" data-panel="event" hidden style="display:grid;gap:12px">
       <input id="evTitle" placeholder="수업, 알바, 약속…" required>
-      <label>날짜<input type="date" id="evDate" required></label>
+      <label><span id="evDateLabel">날짜</span><input type="date" id="evDate" required></label>
       <div class="grid2">
         <label>시작<input type="time" id="evStart" value="09:00" required></label>
         <label>끝<input type="time" id="evEnd" value="10:30" required></label>
       </div>
       <label>알림<select id="evRemind" class="remind-sel"></select></label>
       <label>메모 (선택)<textarea id="evMemo" maxlength="500" placeholder="장소, 준비물, 링크, 기억할 것…"></textarea></label>
-      <label style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);font-weight:500"><input type="checkbox" id="evWeekly"> 매주 같은 요일 반복 (4주)</label>
+      <div class="toggle">
+        <span>요일마다 반복<small>알바·수업처럼 매주 같은 요일에 있는 일정</small></span>
+        <button type="button" class="switch" id="evRepeat" role="switch" aria-checked="false" aria-label="요일마다 반복"></button>
+      </div>
+      <div id="repeatOpts" class="repeat" hidden>
+        <div class="wdpick" id="evDays" role="group" aria-label="반복할 요일">
+          <button type="button" data-wd="1" aria-pressed="false">월</button><button type="button" data-wd="2" aria-pressed="false">화</button><button type="button" data-wd="3" aria-pressed="false">수</button><button type="button" data-wd="4" aria-pressed="false">목</button><button type="button" data-wd="5" aria-pressed="false">금</button><button type="button" data-wd="6" aria-pressed="false">토</button><button type="button" data-wd="0" aria-pressed="false" class="sun">일</button>
+        </div>
+        <div class="chips" id="wdPresets"><button type="button" data-preset="1,2,3,4,5">평일</button><button type="button" data-preset="1,3,5">월수금</button><button type="button" data-preset="2,4">화목</button><button type="button" data-preset="0,6">주말</button></div>
+        <label>반복 끝나는 날<input type="date" id="evUntil"></label>
+        <div class="chips" id="untilPresets"><button type="button" data-weeks="4">4주</button><button type="button" data-weeks="8">8주</button><button type="button" data-weeks="16">16주 (한 학기)</button></div>
+        <p class="hint" id="repeatSummary"></p>
+      </div>
       <button class="btn-block" type="submit" style="background:var(--fixed);border-color:var(--fixed);color:var(--surface)">일정 추가</button>
     </form>
     <form id="taskForm" data-panel="task" hidden style="display:grid;gap:12px">
@@ -548,6 +575,10 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
     </div>
     <label>알림<select id="shRemind" class="remind-sel"></select></label>
     <label>메모<textarea id="shMemo" maxlength="500" placeholder="장소, 준비물, 링크, 기억할 것…"></textarea></label>
+    <div id="shScopeBox" hidden style="display:grid;gap:6px">
+      <span class="hint">반복 일정이에요. 어디까지 바꿀까요?</span>
+      <div class="seg" id="shScope"><button type="button" data-scope="one" aria-pressed="true">이 일정만</button><button type="button" data-scope="future" aria-pressed="false">이후 반복 전체</button></div>
+    </div>
     <p class="hint" id="shNote"></p>
     <button type="submit" class="btn-task btn-block">저장</button>
     <button type="button" id="shDelete" class="btn-danger btn-block">일정 삭제</button>
@@ -575,6 +606,13 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
 </div>
 
 <div class="toast" id="toast" hidden></div>
+<div class="feel" id="feelBar" hidden role="dialog" aria-labelledby="feelQ">
+  <p id="feelQ">예상보다 어땠나요?</p>
+  <div class="row">
+    <button data-feel="shorter">빨리 끝났어요</button><button data-feel="same">비슷했어요</button><button data-feel="longer">더 걸렸어요</button>
+  </div>
+  <div class="row"><button class="btn-ghost btn-sm" data-feel="undo">완료 취소</button><button class="btn-ghost btn-sm" data-feel="skip">건너뛰기</button></div>
+</div>
 
 <script>
 (() => {
@@ -617,6 +655,7 @@ let view = today();
 let tab = "today";
 let taskFilter = "open";
 let lastDay = today();
+let insights = null;
 const OLD_LS_KEY = "haru-planner-v1";
 const TOKEN_KEY = "2morrow-auth";
 let auth = null;
@@ -781,7 +820,9 @@ async function autoPlan() {
   let pending = openTasksFor().filter(x => !planned.has(x.id));
   if (!pending.length) return;
   autoBusy = true; renderAiCard();
-  const carried = pending.filter(x => wasPlannedBefore(x.id, t)).length;
+  const carriedSet = pending.filter(x => wasPlannedBefore(x.id, t));
+  const carried = carriedSet.length;
+  carriedSet.forEach(x => { if (x.carriedOn !== t) { x.carry = (x.carry || 0) + 1; x.carriedOn = t; } });
   const placedAt = []; let by = "자동";
   try {
     for (const d of [t, addDays(t, 1)]) {
@@ -828,7 +869,7 @@ async function aiPlan(d) {
   const placed = new Set(res.blocks.map(b => b.taskId));
   S.plans[d] = { blocks: res.blocks, unscheduled: tasks.filter(t => !placed.has(t.id)).map(t => t.id), tip: res.tip, by: res.by, at: Date.now() };
   save(); render();
-  btn.disabled = false; btn.textContent = "전체 다시 짜기";
+  btn.disabled = false; btn.textContent = "다시 짜기";
   toast(placed.size ? `${res.by === "AI" ? "AI가" : "자동으로"} 할 일 ${placed.size}개를 다시 배치했어요` : "넣을 수 있는 빈 시간이 없었어요");
   if (d === today()) autoPlan();
 }
@@ -1060,6 +1101,7 @@ function openAdd(pane, date) {
   setPane(pane || (tab === "tasks" ? "task" : "quick"));
   $("evDate").value = date || view;
   setRemindSel("evRemind", S.settings.eventRemind); setRemindSel("tkRemind", S.settings.taskRemind);
+  resetRepeat();
   openSheet("addSheet");
   const first = document.querySelector(`#addSheet [data-panel="${pane || (tab === "tasks" ? "task" : "quick")}"] input`);
   if (first && window.matchMedia("(hover: hover)").matches) first.focus();
@@ -1321,7 +1363,7 @@ function renderTimeline() {
         const e = r.ev, sud = e.kind === "sudden";
         html += `<div class="slot"><div class="t">${esc(e.start)}</div><button class="item ${sud ? "k-sudden" : "k-fixed"}" data-edit="${esc(e.id)}">
           <span class="title">${esc(e.title)}</span>${e.memo ? `<span class="memo">${esc(e.memo)}</span>` : ""}
-          <span class="meta"><span class="chip ${sud ? "c-sudden" : "c-fixed"}">${sud ? "급한 일정" : "고정"}</span>${S.settings.notify && effRemind(e, "ev") != null ? `<span class="chip c-bell">알림 ${remShort(effRemind(e, "ev"))}</span>` : ""}${e.changed ? `<span class="chip c-changed">변경됨</span><span>원래 ${esc(e.orig)}</span>` : ""}<span>${esc(e.start)}–${esc(e.end)}</span></span></button></div>`;
+          <span class="meta"><span class="chip ${sud ? "c-sudden" : "c-fixed"}">${sud ? "급한 일정" : e.series ? "매주" : "고정"}</span>${S.settings.notify && effRemind(e, "ev") != null ? `<span class="chip c-bell">알림 ${remShort(effRemind(e, "ev"))}</span>` : ""}${e.changed ? `<span class="chip c-changed">변경됨</span><span>원래 ${esc(e.orig)}</span>` : ""}<span>${esc(e.start)}–${esc(e.end)}</span></span></button></div>`;
       }
       lastEnd = Math.max(lastEnd ?? 0, r.e);
     }
@@ -1338,15 +1380,33 @@ function renderAiCard() {
   const auto = S.settings.autoPlan;
   if (p && (p.blocks||[]).length) {
     const u = (p.unscheduled || []).length;
-    tip.innerHTML = `<b>${p.by === "AI" ? "AI 자동 배치" : "자동 배치"}</b> · ${esc(p.tip || "체크 안 된 할 일을 빈 시간에 넣었어요.")}${u ? ` <span class="unsched">(${u}개는 자리가 부족해요)</span>` : ""}`;
+    tip.innerHTML = `<b>${p.by === "AI" ? "AI" : "자동"}</b> · ${esc(p.tip || "체크 안 된 할 일을 빈 시간에 넣었어요.")}${u ? ` <span class="unsched">(${u}개는 자리 부족)</span>` : ""}`;
   } else if (!auto && pending) {
-    tip.innerHTML = `자동 배치가 꺼져 있어요. 남은 할 일 <b>${pending}개</b>는 <b>전체 다시 짜기</b>로 넣을 수 있어요.`;
+    tip.innerHTML = `자동 배치가 꺼져 있어요. 남은 할 일 ${pending}개는 다시 짜기로 넣을 수 있어요.`;
   } else {
-    tip.innerHTML = auto ? "할 일을 추가하면 <b>AI가 빈 시간에 알아서</b> 넣어요. 체크 안 한 일은 다음 날로 자동으로 넘어가요." : "자동 배치가 꺼져 있어요.";
+    tip.innerHTML = auto ? "할 일은 AI가 빈 시간에 알아서 넣어요." : "자동 배치가 꺼져 있어요.";
   }
+  btn.hidden = !(p && (p.blocks||[]).length) && !pending;
 }
 
+function renderInsights() {
+  const box = $("insightList"); if (!box) return;
+  const i = insights;
+  if (!i) { box.innerHTML = `<li style="grid-template-columns:1fr"><p class="hint">로그인하면 기록을 바탕으로 배운 내용을 보여 드려요.</p></li>`; return; }
+  const row = (v, title, note) => `<li><span class="v">${esc(v)}</span><div><b>${esc(title)}</b><p class="hint">${esc(note)}</p></div></li>`;
+  box.innerHTML = [
+    i.feelCount >= 3
+      ? row(`×${i.factor.toFixed(2)}`, i.factor > 1.05 ? "할 일이 예상보다 오래 걸려요" : i.factor < 0.95 ? "할 일을 예상보다 빨리 끝내요" : "예상 시간이 정확한 편이에요", `완료 후 답한 ${i.feelCount}번을 바탕으로, AI가 배치할 때 시간을 이만큼 보정해요.`)
+      : row("×1.00", "시간 보정을 배우는 중", `할 일을 끝내고 ‘예상보다 어땠나요?’에 ${3 - i.feelCount}번 더 답하면 시작해요.`),
+    i.peak
+      ? row(i.peakLabel.split("(")[0], `주로 ${i.peakLabel}에 할 일을 끝내요`, `완료 ${i.doneCount}번 기준이에요. 중요한 일을 이 시간대에 먼저 넣어요.`)
+      : row("—", "집중 시간대를 배우는 중", `할 일을 ${Math.max(0, 5 - i.doneCount)}번 더 끝내면 알려 드려요.`),
+    i.skipDays.length ? row(i.skipDays.join("·"), `${i.skipDays.join("·")}요일엔 아침을 자주 건너뛰어요`, "그 요일 아침식사 스위치를 끄면 더 잘 수 있어요.") : "",
+    i.oftenCarried ? row(`${i.oftenCarried}개`, "두 번 이상 미뤄진 할 일이 있어요", "할 일 탭에서 시간을 줄이거나 나눠 보세요.") : "",
+  ].join("");
+}
 function renderSettings() {
+  renderInsights();
   const st = S.settings;
   $("autoSwitch").setAttribute("aria-checked", String(!!st.autoPlan));
   $("sPrep").value = st.prep; $("sTravel").value = st.travel; $("sMeal").value = st.meal;
@@ -1389,7 +1449,7 @@ $("timeline").onclick = e => {
   const tk = e.target.closest("[data-task]"); if (tk) openTaskEdit(tk.dataset.task);
 };
 $("aiPlan").onclick = () => aiPlan(view);
-$("autoSetting").onclick = () => go("settings");
+
 
 $("bfSwitch").onclick = () => { S.breakfast[view] = !hasBreakfast(view); save(); render();
   toast(hasBreakfast(view) ? "아침 먹는 걸로 기상 시간을 당겼어요" : `아침을 건너뛰고 ${+S.settings.meal}분 더 자요`); };
@@ -1421,17 +1481,52 @@ $("suddenForm").onsubmit = async e => {
   save(); closeSheet(); go("today");
   toast(`${dayLabel(ev.date)} ${ev.start} ‘${ev.title}’ 추가${moved ? " · 겹친 할 일을 옮겼어요" : ""}`);
 };
+/* 요일 반복 */
+const repeatDays = new Set();
+const repeatOn = () => $("evRepeat").getAttribute("aria-checked") === "true";
+function repeatDates() {
+  const from = $("evDate").value || view, until = $("evUntil").value || from, out = [];
+  if (!repeatDays.size || until < from) return out;
+  for (let d = from; d <= until && out.length < 300; d = addDays(d, 1)) if (repeatDays.has(new Date(d + "T00:00").getDay())) out.push(d);
+  return out;
+}
+function renderRepeat() {
+  const on = repeatOn();
+  $("repeatOpts").hidden = !on; $("evDateLabel").textContent = on ? "시작하는 날" : "날짜";
+  $("evDays").querySelectorAll("[data-wd]").forEach(b => b.setAttribute("aria-pressed", String(repeatDays.has(+b.dataset.wd))));
+  if (!on) return;
+  const dates = repeatDates(), names = [1,2,3,4,5,6,0].filter(w => repeatDays.has(w)).map(w => WD[w]).join("·");
+  $("repeatSummary").textContent = !repeatDays.size ? "반복할 요일을 골라 주세요." : !dates.length ? "고른 기간 안에 해당 요일이 없어요." :
+    `${names} ${$("evStart").value}–${$("evEnd").value} · ${shortDate(dates[0])} ~ ${shortDate(dates[dates.length - 1])} · 총 ${dates.length}개`;
+}
+function resetRepeat() {
+  repeatDays.clear(); $("evRepeat").setAttribute("aria-checked", "false");
+  $("evUntil").value = addDays($("evDate").value || view, 7 * 8 - 1); renderRepeat();
+}
+$("evRepeat").onclick = () => {
+  const on = !repeatOn(); $("evRepeat").setAttribute("aria-checked", String(on));
+  if (on && !repeatDays.size) repeatDays.add(new Date(($("evDate").value || view) + "T00:00").getDay());
+  if (on && !$("evUntil").value) $("evUntil").value = addDays($("evDate").value || view, 7 * 8 - 1);
+  renderRepeat();
+};
+$("evDays").onclick = e => { const b = e.target.closest("[data-wd]"); if (!b) return; const w = +b.dataset.wd; repeatDays.has(w) ? repeatDays.delete(w) : repeatDays.add(w); renderRepeat(); };
+$("wdPresets").onclick = e => { const b = e.target.closest("[data-preset]"); if (!b) return; repeatDays.clear(); b.dataset.preset.split(",").forEach(w => repeatDays.add(+w)); renderRepeat(); };
+$("untilPresets").onclick = e => { const b = e.target.closest("[data-weeks]"); if (!b) return; $("evUntil").value = addDays($("evDate").value || view, 7 * +b.dataset.weeks - 1); renderRepeat(); };
+["evDate", "evUntil", "evStart", "evEnd"].forEach(id => $(id).addEventListener("change", renderRepeat));
+
 $("eventForm").onsubmit = e => {
   e.preventDefault();
   const title = $("evTitle").value.trim(), s = $("evStart").value, en = $("evEnd").value, d = $("evDate").value || view;
   if (!title) { toast("일정 이름을 적어 주세요"); return; }
   if (!(toMin(en) > toMin(s))) { toast("끝나는 시간이 시작보다 늦어야 해요"); return; }
-  const n = $("evWeekly").checked ? 4 : 1;
-  for (let i = 0; i < n; i++) S.events.push({ id: uid(), date: addDays(d, i * 7), title, start: s, end: en, kind: "fixed", memo: $("evMemo").value.trim(), remind: readRemind("evRemind") });
-  const moved = replanIfNeeded(d, `새 일정 ‘${title}’`);
-  view = d; $("evTitle").value = ""; $("evMemo").value = ""; $("evWeekly").checked = false;
+  const dates = repeatOn() ? repeatDates() : [d];
+  if (!dates.length) { toast(repeatDays.size ? "고른 기간 안에 해당 요일이 없어요" : "반복할 요일을 골라 주세요"); return; }
+  const series = dates.length > 1 ? "s" + uid() : undefined;
+  for (const day of dates) S.events.push({ id: uid(), date: day, title, start: s, end: en, kind: "fixed", memo: $("evMemo").value.trim(), remind: readRemind("evRemind"), series });
+  let moved = 0; for (const day of dates.filter(x => S.plans[x])) moved += replanIfNeeded(day, `새 일정 ‘${title}’`);
+  view = dates[0]; $("evTitle").value = ""; $("evMemo").value = ""; resetRepeat();
   save(); closeSheet(); go("today");
-  toast(`‘${title}’ 일정을 추가했어요${n > 1 ? " (4주 반복)" : ""}${moved ? " · 겹친 할 일을 옮겼어요" : ""}`);
+  toast(`‘${title}’ 일정을 ${dates.length > 1 ? `${dates.length}개 반복으로 ` : ""}추가했어요${moved ? " · 겹친 할 일을 옮겼어요" : ""}`);
 };
 $("taskForm").onsubmit = e => {
   e.preventDefault();
@@ -1453,9 +1548,24 @@ function setDone(id, done) {
   t.done = done; t.doneAt = done ? Date.now() : null;
   if (done) dropFuture(id);
   save(); render();
-  if (done) toast("완료했어요", { label: "되돌리기", run: () => setDone(id, false) });
-  else autoPlan();
+  if (done) askFeel(t);
+  else { $("feelBar").hidden = true; autoPlan(); }
 }
+
+// 완료한 할 일이 예상보다 짧았는지/길었는지: AI가 다음 배치 때 시간을 보정하는 데 씀
+let feelTask = null, feelT = null;
+function askFeel(t) {
+  feelTask = t; $("toast").hidden = true;
+  $("feelQ").textContent = `‘${t.title}’ 완료! 예상(${dur(t.minutes)})보다 어땠나요?`;
+  $("feelBar").hidden = false;
+  clearTimeout(feelT); feelT = setTimeout(() => { $("feelBar").hidden = true; }, 12000);
+}
+$("feelBar").onclick = e => {
+  const b = e.target.closest("[data-feel]"); if (!b || !feelTask) return;
+  const f = b.dataset.feel, t = feelTask; feelTask = null; $("feelBar").hidden = true; clearTimeout(feelT);
+  if (f === "undo") { setDone(t.id, false); return; }
+  if (f !== "skip") { t.feel = f; save(); toast(f === "same" ? "기록했어요. 예상이 정확했네요" : "기록했어요. 다음 배치 때 반영할게요"); }
+};
 
 /* 일정 수정 */
 let editing = null;
@@ -1463,10 +1573,26 @@ function openEventEdit(id) {
   editing = S.events.find(x => x.id === id); if (!editing) return;
   $("shTitle").value = editing.title; $("shMemo").value = editing.memo || ""; setRemindSel("shRemind", effRemind(editing, "ev")); $("shDate").value = editing.date; $("shStart").value = editing.start; $("shEnd").value = editing.end;
   $("shNote").textContent = "시간을 바꾸면 ‘변경됨’으로 표시되고, 겹치는 할 일은 자동으로 옮겨져요.";
+  const inSeries = !!editing.series && S.events.filter(x => x.series === editing.series).length > 1;
+  $("shScopeBox").hidden = !inSeries; setScope("one");
   openSheet("eventSheet");
 }
+let scope = "one";
+function setScope(v) { scope = v; $("shScope").querySelectorAll("[data-scope]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.scope === v))); $("shDate").disabled = v === "future"; }
+$("shScope").onclick = e => { const b = e.target.closest("[data-scope]"); if (b) setScope(b.dataset.scope); };
+const seriesFrom = ev => S.events.filter(x => x.series === ev.series && x.date >= ev.date);
 $("sheetForm").onsubmit = e => {
   e.preventDefault(); if (!editing) return;
+  if (scope === "future" && editing.series) {
+    const s0 = $("shStart").value, e0 = $("shEnd").value;
+    if (!(toMin(e0) > toMin(s0))) { $("shNote").textContent = "끝나는 시간이 시작보다 늦어야 해요."; return; }
+    const list = seriesFrom(editing), patch = { title: $("shTitle").value.trim() || editing.title, start: s0, end: e0, memo: $("shMemo").value.trim(), remind: readRemind("shRemind") };
+    list.forEach(x => Object.assign(x, patch));
+    let n = 0; for (const x of list) if (S.plans[x.date]) n += replanIfNeeded(x.date, `바뀐 반복 일정 ‘${patch.title}’`);
+    editing = null; closeSheet(); save(); render();
+    toast(`반복 일정 ${list.length}개를 바꿨어요${n ? " · 겹친 할 일을 옮겼어요" : ""}`);
+    return;
+  }
   const s = $("shStart").value, en = $("shEnd").value, d = $("shDate").value;
   if (!(toMin(en) > toMin(s))) { $("shNote").textContent = "끝나는 시간이 시작보다 늦어야 해요."; return; }
   const oldDate = editing.date;
@@ -1481,6 +1607,11 @@ $("sheetForm").onsubmit = e => {
 };
 $("shDelete").onclick = () => {
   if (!editing) return;
+  if (scope === "future" && editing.series) {
+    const ids = new Set(seriesFrom(editing).map(x => x.id)), done = undoable(`‘${editing.title}’ 반복 일정 ${ids.size}개를 삭제했어요`);
+    S.events = S.events.filter(x => !ids.has(x.id)); editing = null; closeSheet(); save(); render(); done();
+    return;
+  }
   const done = undoable(`‘${editing.title}’ 일정을 삭제했어요`);
   S.events = S.events.filter(x => x.id !== editing.id); editing = null; closeSheet(); save(); render(); done();
 };
@@ -1563,15 +1694,19 @@ async function enterApp(isNew) {
   $("whoName").textContent = auth.username;
   const cached = lsRead(lsKey());
   S = normalize(cached);
-  let fromServer = null, reachable = true;
-  try { fromServer = (await api("api/data")).state; } catch (e) { reachable = false; }
+  let resp = null, reachable = true;
+  try { resp = await api("api/data"); } catch (e) { reachable = false; }
   if (!auth) return;
-  if (fromServer) S = normalize(fromServer);
+  if (resp?.state && !resp.empty) S = normalize(resp.state);
   else if (reachable) {
+    // 계정에 일정이 아직 없음: 서버 설정은 받고, 이 기기에 있던 데이터가 있으면 올림
+    if (resp?.state?.settings) S.settings = Object.assign(S.settings, resp.state.settings);
     const old = !cached && lsRead(OLD_LS_KEY);
     if (old) { S = normalize(old); try { localStorage.removeItem(OLD_LS_KEY); } catch {} }
     if (S.events.length || S.tasks.length) save();
   }
+  insights = resp?.insights || null;
+  try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz && S.settings.tz !== tz) { S.settings.tz = tz; save(); } } catch {}
   view = today();
   $("authView").hidden = true; $("appView").hidden = false;
   let last = "today"; try { last = localStorage.getItem("2morrow-tab") || "today"; } catch {}
