@@ -195,10 +195,12 @@ details.archived{display:grid;gap:8px}
 .k-fixed{background:var(--fixed-soft);border-color:var(--fixed)}
 .k-sudden{background:var(--dawn-soft);border-color:var(--dawn)}
 .k-task{background:var(--task-soft);border-color:var(--task)}
-.tblock{grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;padding:8px 12px 8px 8px}
-.tcheck{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--task);background:transparent;color:transparent;display:grid;place-items:center}
-.tcheck svg{width:20px;height:20px}
-.tcheck[aria-pressed="true"]{background:var(--task);color:var(--surface)}
+.tblock{grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;padding:8px 12px 8px 8px}
+.tcheck{width:44px;height:44px;min-height:0;padding:0;border:0;background:transparent;color:transparent;display:grid;place-items:center;margin:-6px -4px -6px -6px;position:relative}
+.tcheck::before{content:"";position:absolute;width:26px;height:26px;border-radius:50%;border:2px solid var(--task);left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box}
+.tcheck svg{width:16px;height:16px;position:relative}
+.tcheck[aria-pressed="true"]::before{background:var(--task)}
+.tcheck[aria-pressed="true"]{color:var(--surface)}
 .tbody{border:0;background:transparent;padding:4px 0;min-height:0;text-align:left;font-weight:400;display:grid;gap:3px;min-width:0;color:inherit}
 .k-wake{background:transparent;border:1px dashed var(--dawn);border-left:4px solid var(--dawn)}
 .k-done{opacity:.55}
@@ -208,6 +210,22 @@ details.archived{display:grid;gap:8px}
 .c-fixed{background:var(--fixed);color:var(--surface)}
 .c-sudden{background:var(--dawn);color:#fff}
 .c-task{background:var(--task);color:var(--surface)}
+.meta .tr{font-family:var(--font-mono);font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.pri{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--ink)}
+.pd{display:inline-block;width:9px;height:9px;border-radius:50%;font-style:normal;flex:none}
+.pd.p1{background:var(--danger)}.pd.p2{background:var(--dawn)}.pd.p3{background:var(--muted);opacity:.6}
+.due{font-weight:600;color:var(--ink)}
+.bell{display:inline-flex;align-items:center;gap:3px;color:var(--muted)}
+.bell svg{width:13px;height:13px}
+.field{display:grid;gap:6px}
+.flabel{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.pick{display:flex;gap:6px}
+.pick button{flex:1 1 0;min-height:44px;padding:6px 8px;border-radius:12px;background:var(--bg);font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.pick.scroll{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.pick.scroll::-webkit-scrollbar{display:none}
+.pick.scroll button{flex:none;padding:6px 14px}
+.pick button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pick button[aria-pressed="true"] .pd.p3{background:var(--bg)}
 .c-bell{background:transparent;color:var(--muted);border:1px solid var(--line)}
 .c-changed{background:var(--surface);color:var(--fixed);border:1px solid var(--fixed)}
 .c-conflict{background:var(--danger);color:#fff}
@@ -375,7 +393,7 @@ details.archived{display:grid;gap:8px}
         <button type="submit" class="btn-task">추가</button>
         <button type="button" class="btn-ghost btn-sm" id="qtMore">자세히</button>
       </form>
-      <p class="hint" id="qtHint">제목만 쓰면 1시간·보통 중요도로 추가하고, AI가 빈 시간에 넣어요.</p>
+      <p class="hint" id="qtHint">제목만 쓰면 1시간·보통으로 넣어요. 중요도·시간은 ‘자세히’에서.</p>
       <div id="taskGroups" class="groups"></div>
     </div>
   </section>
@@ -536,13 +554,8 @@ details.archived{display:grid;gap:8px}
     </form>
     <form id="taskForm" data-panel="task" hidden style="display:grid;gap:12px">
       <input id="tkTitle" placeholder="과제, 공부, 장보기…" required>
-      <div class="grid2">
-        <label>걸리는 시간<select id="tkMin">
-          <option value="20">20분</option><option value="30">30분</option><option value="45">45분</option>
-          <option value="60" selected>1시간</option><option value="90">1시간 30분</option><option value="120">2시간</option><option value="180">3시간</option>
-        </select></label>
-        <label>중요도<select id="tkPri"><option value="1">높음</option><option value="2" selected>보통</option><option value="3">낮음</option></select></label>
-      </div>
+      <div class="field"><span class="flabel">중요도</span><div class="pick pri3" data-for="tkPri"><button type="button" data-v="1"><i class="pd p1"></i>높음</button><button type="button" data-v="2"><i class="pd p2"></i>보통</button><button type="button" data-v="3"><i class="pd p3"></i>낮음</button></div><input type="hidden" id="tkPri" value="2"></div>
+      <div class="field"><span class="flabel">걸리는 시간</span><div class="pick scroll" data-for="tkMin"><button type="button" data-v="15">15분</button><button type="button" data-v="30">30분</button><button type="button" data-v="45">45분</button><button type="button" data-v="60">1시간</button><button type="button" data-v="90">1시간 30분</button><button type="button" data-v="120">2시간</button><button type="button" data-v="180">3시간</button></div><input type="hidden" id="tkMin" value="60"></div>
       <label>마감 (선택)<input type="date" id="tkDue"></label>
       <label>알림<select id="tkRemind" class="remind-sel"></select></label>
       <label>메모 (선택)<textarea id="tkMemo" maxlength="500" placeholder="참고 자료, 세부 할 일…"></textarea></label>
@@ -601,13 +614,8 @@ details.archived{display:grid;gap:8px}
   <form class="sheet" id="taskEditForm" role="dialog" aria-labelledby="teH">
     <div class="sheet-head"><h2 id="teH">할 일 수정</h2><button type="button" class="btn-ghost btn-sm" data-close>닫기</button></div>
     <input id="teTitle" required>
-    <div class="grid2">
-      <label>걸리는 시간<select id="teMin">
-        <option value="20">20분</option><option value="30">30분</option><option value="45">45분</option>
-        <option value="60">1시간</option><option value="90">1시간 30분</option><option value="120">2시간</option><option value="180">3시간</option>
-      </select></label>
-      <label>중요도<select id="tePri"><option value="1">높음</option><option value="2">보통</option><option value="3">낮음</option></select></label>
-    </div>
+    <div class="field"><span class="flabel">중요도</span><div class="pick pri3" data-for="tePri"><button type="button" data-v="1"><i class="pd p1"></i>높음</button><button type="button" data-v="2"><i class="pd p2"></i>보통</button><button type="button" data-v="3"><i class="pd p3"></i>낮음</button></div><input type="hidden" id="tePri" value="2"></div>
+    <div class="field"><span class="flabel">걸리는 시간</span><div class="pick scroll" data-for="teMin"><button type="button" data-v="15">15분</button><button type="button" data-v="30">30분</button><button type="button" data-v="45">45분</button><button type="button" data-v="60">1시간</button><button type="button" data-v="90">1시간 30분</button><button type="button" data-v="120">2시간</button><button type="button" data-v="180">3시간</button></div><input type="hidden" id="teMin" value="60"></div>
     <label>마감 (선택)<input type="date" id="teDue"></label>
     <label>알림<select id="teRemind" class="remind-sel"></select></label>
     <label>메모<textarea id="teMemo" maxlength="500" placeholder="참고 자료, 세부 할 일…"></textarea></label>
@@ -962,6 +970,8 @@ document.querySelectorAll(".remind-sel").forEach(sel => sel.innerHTML = REMIND_O
 const readRemind = id => { const v = $(id).value; return v === "off" ? null : +v; };
 const setRemindSel = (id, v) => { $(id).value = v == null ? "off" : String(v); if ($(id).value === "") $(id).value = "10"; };
 const effRemind = (x, kind) => x.remind === undefined ? (kind === "ev" ? S.settings.eventRemind : S.settings.taskRemind) : x.remind;
+const PRI_LABEL = { 1: "높음", 2: "보통", 3: "낮음" };
+const bellTag = m => `<span class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg>${m === 0 ? "시작 때" : remShort(m)}</span>`;
 const remShort = m => m === 0 ? "시작할 때" : m >= 1440 ? "하루 전" : m >= 60 ? `${m / 60}시간 전` : `${m}분 전`;
 const remLead = m => m === 0 ? "지금 시작해요" : m >= 1440 ? "내일 이 시간에 시작해요" : m >= 60 ? `${m / 60}시간 뒤 시작해요` : `${m}분 뒤 시작해요`;
 const pushSupported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
@@ -1103,6 +1113,22 @@ function checkAlarm() {
 }
 function stopRing() { clearInterval(beepTimer); beepTimer = null; $("ringBox").hidden = true; armed = null; clearInterval(ringTimer); renderAlarm(); }
 
+/* ---------- 버튼으로 고르기 (중요도·걸리는 시간) ---------- */
+function syncPicks() {
+  document.querySelectorAll(".pick[data-for]").forEach(g => {
+    const v = $(g.dataset.for).value;
+    g.querySelector(".custom")?.remove();
+    let hit = false;
+    g.querySelectorAll("button[data-v]").forEach(b => { const on = b.dataset.v === v; b.setAttribute("aria-pressed", String(on)); hit ||= on; });
+    // 목록에 없는 시간(예: 50분)도 보여 줌
+    if (!hit && v && g.classList.contains("scroll")) { const b = document.createElement("button"); b.type = "button"; b.className = "custom"; b.dataset.v = v; b.textContent = dur(+v); b.setAttribute("aria-pressed", "true"); g.prepend(b); }
+  });
+}
+document.querySelectorAll(".pick[data-for]").forEach(g => g.addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  $(g.dataset.for).value = b.dataset.v; syncPicks();
+}));
+
 /* ---------- 화면 전환 / 시트 ---------- */
 function go(name) {
   tab = name;
@@ -1129,6 +1155,7 @@ function openAdd(pane, date) {
   setPane(pane || (tab === "tasks" ? "task" : "quick"));
   $("evDate").value = date || view;
   setRemindSel("evRemind", S.settings.eventRemind); setRemindSel("tkRemind", S.settings.taskRemind);
+  $("tkMin").value = "60"; $("tkPri").value = "2"; syncPicks();
   resetRepeat();
   openSheet("addSheet");
   const first = document.querySelector(`#addSheet [data-panel="${pane || (tab === "tasks" ? "task" : "quick")}"] input`);
@@ -1313,7 +1340,7 @@ function taskItem(t, when) {
   return `<li class="${t.done ? "done" : ""}">
     <label class="check"><input type="checkbox" data-done="${esc(t.id)}" ${t.done ? "checked" : ""} aria-label="${t.done ? "완료 취소" : "완료"}"></label>
     <button class="open" data-task="${esc(t.id)}"><span class="tt">${esc(t.title)}</span>${t.memo ? `<span class="memo">${esc(t.memo)}</span>` : ""}
-      <span class="tm">${when ? `<span class="when">${esc(when)}</span>` : ""}<span class="chip c-p${t.priority}">${PL[t.priority]}</span><span>${dur(t.minutes)}</span>${t.due && !t.done ? `<span ${late ? 'class="unsched"' : ""}>${dday(t.due)}</span>` : ""}</span></button>
+      <span class="tm">${when ? `<span class="when">${esc(when)}</span>` : ""}<span class="pri"><i class="pd p${t.priority}"></i>${PL[t.priority]}</span><span>${dur(t.minutes)}</span>${t.due && !t.done ? `<span ${late ? 'class="unsched"' : ""}>${dday(t.due)}</span>` : ""}</span></button>
     <span></span></li>`;
 }
 function renderTasks() {
@@ -1390,12 +1417,12 @@ function renderTimeline() {
           <button class="tcheck" data-check="${esc(r.t.id)}" aria-pressed="${!!r.t.done}" aria-label="${r.t.done ? "완료 취소" : "완료"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
           <button class="tbody" data-task="${esc(r.t.id)}">
           <span class="title">${esc(r.t.title)}</span>${r.t.memo ? `<span class="memo">${esc(r.t.memo)}</span>` : ""}
-          <span class="meta"><span class="chip c-task">할 일 · ${esc(p.by)}</span>${S.settings.notify && !r.t.done && effRemind(r.t, "tk") != null ? `<span class="chip c-bell">알림 ${remShort(effRemind(r.t, "tk"))}</span>` : ""}<span>${fromMin(r.s)}–${fromMin(r.e)}</span>${bad ? '<span class="chip c-conflict">일정과 겹침</span>' : ""}</span></button></div></div>`;
+          <span class="meta"><span class="tr">${fromMin(r.s)}–${fromMin(r.e)}</span><span class="pri"><i class="pd p${r.t.priority}"></i>${PRI_LABEL[r.t.priority]}</span>${r.t.due && !r.t.done ? `<span class="${overdue(r.t) ? "unsched" : "due"}">${dday(r.t.due)}</span>` : ""}${S.settings.notify && !r.t.done && effRemind(r.t, "tk") != null ? bellTag(effRemind(r.t, "tk")) : ""}${bad ? '<span class="chip c-conflict">일정과 겹침</span>' : ""}</span></button></div></div>`;
       } else {
         const e = r.ev, sud = e.kind === "sudden";
         html += `<div class="slot"><div class="t">${esc(e.start)}</div><button class="item ${sud ? "k-sudden" : "k-fixed"}" data-edit="${esc(e.id)}">
           <span class="title">${esc(e.title)}</span>${e.memo ? `<span class="memo">${esc(e.memo)}</span>` : ""}
-          <span class="meta"><span class="chip ${sud ? "c-sudden" : "c-fixed"}">${sud ? "급한 일정" : e.series ? "매주" : "고정"}</span>${S.settings.notify && effRemind(e, "ev") != null ? `<span class="chip c-bell">알림 ${remShort(effRemind(e, "ev"))}</span>` : ""}${e.changed ? `<span class="chip c-changed">변경됨</span><span>원래 ${esc(e.orig)}</span>` : ""}<span>${esc(e.start)}–${esc(e.end)}</span></span></button></div>`;
+          <span class="meta"><span class="tr">${esc(e.start)}–${esc(e.end)}</span>${sud ? '<span class="chip c-sudden">급한 일정</span>' : e.series ? '<span class="chip c-fixed">매주</span>' : ""}${e.changed ? `<span class="chip c-changed">변경됨</span><span>원래 ${esc(e.orig)}</span>` : ""}${S.settings.notify && effRemind(e, "ev") != null ? bellTag(effRemind(e, "ev")) : ""}</span></button></div>`;
       }
       lastEnd = Math.max(lastEnd ?? 0, r.e);
     }
@@ -1660,7 +1687,7 @@ let editingTask = null;
 function openTaskEdit(id) {
   editingTask = S.tasks.find(x => x.id === id); if (!editingTask) return;
   $("teTitle").value = editingTask.title; $("teMin").value = String(editingTask.minutes);
-  if ($("teMin").value !== String(editingTask.minutes)) { const o = new Option(dur(editingTask.minutes), editingTask.minutes); $("teMin").add(o); $("teMin").value = String(editingTask.minutes); }
+  syncPicks();
   $("tePri").value = String(editingTask.priority); $("teDue").value = editingTask.due || ""; $("teMemo").value = editingTask.memo || ""; setRemindSel("teRemind", effRemind(editingTask, "tk"));
   openSheet("taskSheet");
 }
