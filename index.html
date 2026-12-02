@@ -1340,7 +1340,7 @@ function renderTasks() {
       g[key].push({ t, ns, html: taskItem(t, when || (key === "late" ? "시간 미정" : "")) });
     }
     const byTime = arr => arr.sort((a, b) => (a.ns.d + a.ns.b.start).localeCompare(b.ns.d + b.ns.b.start)).map(x => x.html);
-    const noneNote = S.settings.autoPlan ? "오늘·내일 빈 시간이 부족해 자리를 기다리는 중이에요. 일정이 비면 자동으로 들어가요." : "자동 배치가 꺼져 있어요. 오늘 탭의 전체 다시 짜기로 넣을 수 있어요.";
+    const noneNote = S.settings.autoPlan ? "오늘·내일 빈 시간이 부족해 자리를 기다리는 중이에요. 일정이 비면 자동으로 들어가요." : "자동 배치가 꺼져 있어요. 오늘 탭의 다시 짜기로 넣을 수 있어요.";
     box.innerHTML =
       group("마감 지남", "가장 먼저 배치돼요.", g.late.map(x => x.html)) +
       group("오늘", "", byTime(g.today)) +
