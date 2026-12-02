@@ -22,6 +22,8 @@ create table if not exists profiles (
   free_wake         time not null default '08:30',-- 일정 없는 날 기상
   earliest_wake     time not null default '05:30',
   auto_plan         boolean not null default true,
+  cleanup_stale     boolean not null default true, -- 오래 밀린 할 일 정리
+  stale_days        int not null default 3,
   notify            boolean not null default false,
   wake_notify       boolean not null default true,
   event_remind_min  int,                           -- 일정 기본 알림 (null = 끔)
@@ -62,6 +64,7 @@ create table if not exists tasks (
   done_at     timestamptz,     -- 완료 시각 (학습: 집중 시간대)
   feel        text check (feel in ('shorter','same','longer')), -- 학습: 예상 대비 체감 시간
   carry_count int not null default 0, -- 학습: 다음 날로 미뤄진 횟수
+  archived_at timestamptz,             -- 오래 밀려서 정리된 시각 (자동 배치에서 빠짐)
   created_at  timestamptz not null default now()
 );
 create index if not exists tasks_user on tasks (user_id, done_at);
@@ -107,3 +110,6 @@ alter table push_devices enable row level security;
 
 -- 이후 추가된 칸 (이미 만든 DB용)
 alter table events add column if not exists series_id text;
+alter table tasks add column if not exists archived_at timestamptz;
+alter table profiles add column if not exists cleanup_stale boolean not null default true;
+alter table profiles add column if not exists stale_days int not null default 3;

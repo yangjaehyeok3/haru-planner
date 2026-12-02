@@ -165,6 +165,12 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
 .feel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabbar) + var(--safe-b) + 14px);z-index:61;width:min(520px,calc(100% - 32px));background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .feel p{margin:0;font-size:14px}
 .feel .row button{min-height:40px;font-size:14px}
+details.archived summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px}
+details.archived summary::-webkit-details-marker{display:none}
+details.archived summary::after{content:"펼치기";font-size:12px;color:var(--fixed);margin-left:auto}
+details.archived[open] summary::after{content:"접기"}
+details.archived{display:grid;gap:8px}
+.arch-act{display:grid;gap:4px}
 .repeat{display:grid;gap:10px;background:var(--bg);border-radius:12px;padding:12px}
 .wdpick{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .wdpick button{min-height:44px;padding:0;border-radius:12px;font-size:15px;background:var(--surface)}
@@ -447,6 +453,11 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
           <span>남은 할 일 자동 배치<small>체크 안 된 할 일을 AI가 오늘·내일 빈 시간에 알아서 넣어요</small></span>
           <button class="switch" id="autoSwitch" role="switch" aria-checked="true" aria-label="남은 할 일 자동 배치"></button>
         </div>
+        <div class="toggle">
+          <span>오래 밀린 할 일 정리<small>체크 안 하고 계속 밀린 할 일은 자동 배치에서 빼서, 하루가 꽉 막히지 않게 해요</small></span>
+          <button class="switch" id="staleSwitch" role="switch" aria-checked="true" aria-label="오래 밀린 할 일 정리"></button>
+        </div>
+        <label id="staleDaysBox">정리 기준<select id="sStaleDays"><option value="3">3일 넘게 밀리면</option><option value="5">5일 넘게 밀리면</option><option value="7">7일 넘게 밀리면</option></select></label>
       </div>
       <p class="section-label">하루 활동 시간</p>
       <div class="card">
@@ -648,7 +659,7 @@ function undoable(msg) {
 /* ---------- 상태 ---------- */
 const DEFAULT = () => ({
   v: 1, events: [], tasks: [], plans: {}, breakfast: {},
-  settings: { prep: 30, travel: 30, meal: 20, dayStart: "08:00", dayEnd: "23:00", free: "08:30", earliest: "05:30", defaultBreakfast: true, autoPlan: true, notify: false, wakeNotify: true, eventRemind: 10, taskRemind: 0 }
+  settings: { prep: 30, travel: 30, meal: 20, dayStart: "08:00", dayEnd: "23:00", free: "08:30", earliest: "05:30", defaultBreakfast: true, autoPlan: true, cleanupStale: true, staleDays: 3, notify: false, wakeNotify: true, eventRemind: 10, taskRemind: 0 }
 });
 let S = DEFAULT();
 let view = today();
@@ -741,7 +752,22 @@ function freeGaps(d, buffer = 10, extra = []) {
 // 할 일 순서: 마감 지난 일 → 중요도 → 마감 → 긴 일
 const overdue = t => !!t.due && t.due < today();
 const sortTasks = arr => arr.sort((a,b) => (overdue(b) - overdue(a)) || a.priority - b.priority || (a.due || "9999").localeCompare(b.due || "9999") || b.minutes - a.minutes);
-const openTasksFor = () => sortTasks(S.tasks.filter(t => !t.done));
+const openTasksFor = () => sortTasks(S.tasks.filter(t => !t.done && !t.archivedAt));
+// 오래 밀린 할 일: 미뤄진 날이 기준 이상이거나, 마감이 기준일 넘게 지남
+const isStale = t => {
+  const n = +S.settings.staleDays || 3;
+  const lateDays = t.due ? Math.round((new Date(today() + "T00:00") - new Date(t.due + "T00:00")) / 864e5) : 0;
+  return !t.done && !t.archivedAt && ((t.carry || 0) >= n || lateDays >= n);
+};
+function cleanupStale() {
+  if (!S.settings.cleanupStale) return;
+  const stale = S.tasks.filter(isStale);
+  if (!stale.length) return;
+  const snap = JSON.stringify(S), now = Date.now();
+  stale.forEach(t => { t.archivedAt = now; dropFuture(t.id); const p = S.plans[today()]; if (p) p.blocks = p.blocks.filter(b => b.taskId !== t.id); });
+  save(); render();
+  toast(`${+S.settings.staleDays || 3}일 넘게 밀린 할 일 ${stale.length}개를 정리했어요`, { label: "되돌리기", run: () => { S = normalize(JSON.parse(snap)); save(); render(); } });
+}
 // 오늘 이후 계획에 이미 들어간 할 일
 function plannedFrom(t0, exceptDate) {
   const ids = new Set();
@@ -813,7 +839,9 @@ async function placeTasks(d, tasks, keep) {
 /* 자동 배치: 체크 안 된 할 일을 오늘(자리가 없으면 내일) 빈 시간에 넣음 */
 let autoBusy = false, autoAgain = false;
 async function autoPlan() {
-  if (!auth || !S.settings.autoPlan) return;
+  if (!auth) return;
+  cleanupStale();
+  if (!S.settings.autoPlan) return;
   if (autoBusy) { autoAgain = true; return; }
   const t = today();
   const planned = plannedFrom(t);
@@ -1290,7 +1318,7 @@ function taskItem(t, when) {
 }
 function renderTasks() {
   const t0 = today(), t1 = addDays(t0, 1);
-  const open = S.tasks.filter(t => !t.done), done = S.tasks.filter(t => t.done);
+  const open = S.tasks.filter(t => !t.done && !t.archivedAt), done = S.tasks.filter(t => t.done), archived = S.tasks.filter(t => !t.done && t.archivedAt);
   $("cntOpen").textContent = open.length || ""; $("cntDone").textContent = done.length || "";
   $("fOpen").setAttribute("aria-pressed", String(taskFilter === "open"));
   $("fDone").setAttribute("aria-pressed", String(taskFilter === "done"));
@@ -1299,7 +1327,11 @@ function renderTasks() {
   const group = (title, note, items) => items.length ? `<section class="group"><h3>${esc(title)} <span>${items.length}</span></h3>${note ? `<p class="hint">${note}</p>` : ""}<ul class="tasks">${items.join("")}</ul></section>` : "";
 
   if (taskFilter === "open") {
-    if (!open.length) { box.innerHTML = `<div class="empty"><strong>남은 할 일이 없어요</strong><span>위 칸에 할 일을 적으면 AI가 빈 시간에 넣어 줘요.</span></div>`; return; }
+    const archHtml = archived.length ? `<details class="group archived"><summary><h3>정리된 할 일 <span>${archived.length}</span></h3></summary>
+      <p class="hint">${+S.settings.staleDays || 3}일 넘게 밀려서 자동 배치에서 뺐어요. 다시 넣거나 지울 수 있어요.</p>
+      <ul class="tasks">${archived.map(t => `<li><span></span><div class="open" style="cursor:default"><span class="tt">${esc(t.title)}</span><span class="tm">${t.carry ? `<span>${t.carry}번 미뤄짐</span>` : ""}${t.due ? `<span class="unsched">${dday(t.due)}</span>` : ""}<span>${dur(t.minutes)}</span></span></div>
+        <span class="arch-act"><button class="btn-sm" data-restore="${esc(t.id)}">다시 넣기</button><button class="btn-sm btn-ghost btn-danger" data-purge="${esc(t.id)}">삭제</button></span></li>`).join("")}</ul></details>` : "";
+    if (!open.length) { box.innerHTML = `<div class="empty"><strong>남은 할 일이 없어요</strong><span>위 칸에 할 일을 적으면 AI가 빈 시간에 넣어 줘요.</span></div>` + archHtml; return; }
     const g = { late: [], today: [], tomorrow: [], later: [], none: [] };
     for (const t of sortTasks(open.slice())) {
       const ns = nextSlot(t.id);
@@ -1314,7 +1346,7 @@ function renderTasks() {
       group("오늘", "", byTime(g.today)) +
       group("내일", "", byTime(g.tomorrow)) +
       group("이후", "", byTime(g.later)) +
-      group("아직 시간 안 정해짐", noneNote, g.none.map(x => x.html));
+      group("아직 시간 안 정해짐", noneNote, g.none.map(x => x.html)) + archHtml;
   } else {
     if (!done.length) { box.innerHTML = `<div class="empty"><strong>아직 끝낸 일이 없어요</strong><span>할 일을 체크하면 끝낸 날짜별로 여기에 모여요.</span></div>`; return; }
     const groups = new Map();
@@ -1409,6 +1441,8 @@ function renderSettings() {
   renderInsights();
   const st = S.settings;
   $("autoSwitch").setAttribute("aria-checked", String(!!st.autoPlan));
+  $("staleSwitch").setAttribute("aria-checked", String(!!st.cleanupStale));
+  $("sStaleDays").value = String(st.staleDays || 3); $("staleDaysBox").hidden = !st.cleanupStale;
   $("sPrep").value = st.prep; $("sTravel").value = st.travel; $("sMeal").value = st.meal;
   $("sDayStart").value = st.dayStart; $("sDayEnd").value = st.dayEnd; $("sFree").value = st.free; $("sEarliest").value = st.earliest;
 }
@@ -1537,6 +1571,11 @@ $("taskForm").onsubmit = e => {
   if (S.settings.autoPlan) autoPlan(); else toast("할 일을 추가했어요");
 };
 
+$("taskGroups").addEventListener("click", e => {
+  const r = e.target.closest("[data-restore]"), d = e.target.closest("[data-purge]");
+  if (r) { const t = S.tasks.find(x => x.id === r.dataset.restore); if (t) { t.archivedAt = null; t.carry = 0; save(); render(); toast("다시 넣었어요. 빈 시간에 배치할게요"); autoPlan(); } e.stopPropagation(); }
+  if (d) { const t = S.tasks.find(x => x.id === d.dataset.purge); if (t) { const done = undoable(`‘${t.title}’을 삭제했어요`); S.tasks = S.tasks.filter(x => x.id !== t.id); save(); render(); done(); } e.stopPropagation(); }
+}, true);
 $("taskGroups").onclick = e => { const b = e.target.closest("[data-task]"); if (b) openTaskEdit(b.dataset.task); };
 $("taskGroups").onchange = e => {
   const cb = e.target.closest("[data-done]");
@@ -1645,6 +1684,12 @@ $("teDelete").onclick = () => {
 const bindSetting = (id, key, num) => $(id).onchange = e => { const v = e.target.value; if (v === "") return; S.settings[key] = num ? Math.max(0, +v) : v; save(); render(); };
 bindSetting("sPrep","prep",1); bindSetting("sTravel","travel",1); bindSetting("sMeal","meal",1);
 bindSetting("sDayStart","dayStart"); bindSetting("sDayEnd","dayEnd"); bindSetting("sFree","free"); bindSetting("sEarliest","earliest");
+$("staleSwitch").onclick = () => {
+  S.settings.cleanupStale = !S.settings.cleanupStale; save(); renderSettings(); render();
+  toast(S.settings.cleanupStale ? `${S.settings.staleDays || 3}일 넘게 밀린 할 일을 정리할게요` : "오래 밀린 할 일도 계속 배치할게요");
+  if (S.settings.cleanupStale) cleanupStale();
+};
+$("sStaleDays").onchange = () => { S.settings.staleDays = +$("sStaleDays").value; save(); renderSettings(); render(); cleanupStale(); };
 $("autoSwitch").onclick = () => {
   S.settings.autoPlan = !S.settings.autoPlan; save(); renderSettings(); renderAiCard();
   toast(S.settings.autoPlan ? "자동 배치를 켰어요" : "자동 배치를 껐어요");

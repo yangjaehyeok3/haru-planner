@@ -16,7 +16,7 @@ async function loadState(id) {
   const [[p], events, tasks, blocks, days] = await Promise.all([
     db`select *, to_char(day_start,'HH24:MI') ds, to_char(day_end,'HH24:MI') de, to_char(free_wake,'HH24:MI') fw, to_char(earliest_wake,'HH24:MI') ew from profiles where user_id = ${id}`,
     db`select id, to_char(date,'YYYY-MM-DD') date, to_char(start_time,'HH24:MI') s, to_char(end_time,'HH24:MI') e, title, kind, memo, remind_min, original_time, series_id from events where user_id = ${id}`,
-    db`select id, title, est_min, priority, to_char(due_date,'YYYY-MM-DD') due, memo, remind_min, done_at, feel, carry_count, created_at from tasks where user_id = ${id}`,
+    db`select id, title, est_min, priority, to_char(due_date,'YYYY-MM-DD') due, memo, remind_min, done_at, feel, carry_count, archived_at, created_at from tasks where user_id = ${id}`,
     db`select task_id, to_char(date,'YYYY-MM-DD') date, to_char(start_time,'HH24:MI') s, to_char(end_time,'HH24:MI') e, placed_by from task_blocks where user_id = ${id} order by date, start_time`,
     db`select to_char(date,'YYYY-MM-DD') date, breakfast, plan_tip from day_logs where user_id = ${id}`,
   ]);
@@ -37,12 +37,12 @@ async function loadState(id) {
       v: 1,
       events: events.map(e => ({ id: e.id, date: e.date, title: e.title, start: e.s, end: e.e, kind: e.kind, memo: e.memo, remind: remindFromDb(e.remind_min), changed: !!e.original_time, orig: e.original_time || undefined, series: e.series_id || undefined })),
       tasks: tasks.map(t => ({ id: t.id, title: t.title, minutes: t.est_min, priority: t.priority, due: t.due, memo: t.memo, remind: remindFromDb(t.remind_min),
-        done: !!t.done_at, doneAt: t.done_at ? +t.done_at : null, feel: t.feel || undefined, carry: t.carry_count, createdAt: +t.created_at })),
+        done: !!t.done_at, doneAt: t.done_at ? +t.done_at : null, feel: t.feel || undefined, carry: t.carry_count, archivedAt: t.archived_at ? +t.archived_at : null, createdAt: +t.created_at })),
       plans, breakfast,
       settings: p ? {
         prep: p.prep_min, travel: p.travel_min, meal: p.breakfast_min, defaultBreakfast: p.default_breakfast,
         dayStart: p.ds, dayEnd: p.de, free: p.fw, earliest: p.ew, autoPlan: p.auto_plan, notify: p.notify, wakeNotify: p.wake_notify,
-        eventRemind: p.event_remind_min, taskRemind: p.task_remind_min, tz: p.timezone,
+        eventRemind: p.event_remind_min, taskRemind: p.task_remind_min, tz: p.timezone, cleanupStale: p.cleanup_stale, staleDays: p.stale_days,
       } : undefined,
     },
   };
@@ -82,7 +82,7 @@ export async function saveState(id, s) {
     .map(t => ({ id: str(t.id, 40), user_id: id, title: str(t.title, 80) || "할 일", est_min: Math.max(5, Math.min(600, intOr(t.minutes, 60))),
       priority: [1, 2, 3].includes(+t.priority) ? +t.priority : 2, due_date: DATE.test(t.due || "") ? t.due : null, memo: str(t.memo, 500), remind_min: remindToDb(t.remind),
       done_at: t.done ? new Date(Number.isFinite(t.doneAt) ? t.doneAt : Date.now()) : null, feel: ["shorter", "same", "longer"].includes(t.feel) ? t.feel : null,
-      carry_count: Math.max(0, intOr(t.carry, 0)), created_at: new Date(Number.isFinite(t.createdAt) ? t.createdAt : Date.now()) }));
+      carry_count: Math.max(0, intOr(t.carry, 0)), archived_at: Number.isFinite(t.archivedAt) ? new Date(t.archivedAt) : null, created_at: new Date(Number.isFinite(t.createdAt) ? t.createdAt : Date.now()) }));
   const taskIds = new Set(tasks.map(t => t.id));
   const blocks = [], days = new Map();
   for (const [date, pl] of Object.entries(s.plans && typeof s.plans === "object" ? s.plans : {})) {
@@ -103,7 +103,7 @@ export async function saveState(id, s) {
       default_breakfast = ${st.defaultBreakfast !== false}, day_start = ${t(st.dayStart) || "08:00"}, day_end = ${t(st.dayEnd) || "23:00"},
       free_wake = ${t(st.free) || "08:30"}, earliest_wake = ${t(st.earliest) || "05:30"}, auto_plan = ${st.autoPlan !== false}, notify = ${!!st.notify},
       wake_notify = ${st.wakeNotify !== false}, event_remind_min = ${st.eventRemind == null ? null : intOr(st.eventRemind, 10)},
-      task_remind_min = ${st.taskRemind == null ? null : intOr(st.taskRemind, 0)}, timezone = ${str(st.tz, 60) || "Asia/Seoul"}, updated_at = now()
+      task_remind_min = ${st.taskRemind == null ? null : intOr(st.taskRemind, 0)}, timezone = ${str(st.tz, 60) || "Asia/Seoul"}, cleanup_stale = ${st.cleanupStale !== false}, stale_days = ${[3, 5, 7].includes(+st.staleDays) ? +st.staleDays : 3}, updated_at = now()
       where user_id = ${id}`;
     // 지운 것 지우기 → 있는 것 덮어쓰기 (다른 사용자의 id는 건드리지 않음)
     await tx`delete from events where user_id = ${id} and not (id = any(${events.map(e => e.id)}::text[]))`;
@@ -114,7 +114,7 @@ export async function saveState(id, s) {
     await tx`delete from tasks where user_id = ${id} and not (id = any(${tasks.map(x => x.id)}::text[]))`;
     if (tasks.length) await tx`insert into tasks ${tx(tasks)} on conflict (id) do update set
       title = excluded.title, est_min = excluded.est_min, priority = excluded.priority, due_date = excluded.due_date, memo = excluded.memo,
-      remind_min = excluded.remind_min, done_at = excluded.done_at, feel = excluded.feel, carry_count = excluded.carry_count where tasks.user_id = excluded.user_id`;
+      remind_min = excluded.remind_min, done_at = excluded.done_at, feel = excluded.feel, carry_count = excluded.carry_count, archived_at = excluded.archived_at where tasks.user_id = excluded.user_id`;
     const mine = new Set((await tx`select id from tasks where user_id = ${id}`).map(r => r.id));
     const myBlocks = blocks.filter(b => mine.has(b.task_id));
     if (myBlocks.length) await tx`insert into task_blocks ${tx(myBlocks)}`;
