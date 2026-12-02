@@ -1,50 +1,90 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <style>
-:root{--ink:#1A2340;--muted:#5B6478;--line:#DCE2EA;--teal:#2C6E6A;--orange:#E0973F;--bg:#FFFEF8;--chip:#EEF3F2}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:"IBM Plex Sans KR",sans-serif;color:var(--ink);width:980px;height:590px;padding:18px 20px;display:grid;grid-template-rows:auto 1fr auto;gap:10px}
-h1{margin:0;font-size:18px;display:flex;align-items:baseline;gap:10px}h1 small{font-size:12px;color:var(--muted);font-weight:500}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-content:center}
-.t{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
-.t h2{margin:0;font-size:13.5px;padding:7px 10px;background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:baseline}
-.t h2 span{font-weight:500;font-size:11.5px;opacity:.75}
+:root{--ink:#1A2340;--muted:#5B6478;--line:#E3E8EF;--teal:#2C6E6A;--bg:#FFFEF8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:"IBM Plex Sans KR",sans-serif;color:var(--ink);width:980px;height:590px;padding:14px 16px 12px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;overflow:hidden}
+h1{margin:0;font-size:16px;display:flex;align-items:baseline;gap:8px}
+h1 small{font-size:11px;color:var(--muted);font-weight:500}
+h1 .legend{margin-left:auto;font-size:10.5px;color:var(--teal);font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:start;min-height:0}
+.col{display:grid;gap:6px}
+.t{border:1px solid var(--line);border-radius:9px;background:#fff;overflow:hidden}
+.t h2{margin:0;font-size:12px;padding:4px 8px;background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:baseline}
+.t h2 span{font-weight:500;font-size:10px;opacity:.8}
 .t.learn h2{background:var(--teal)}
-table{width:100%;border-collapse:collapse;font-size:11.5px}
-td{padding:4.5px 8px;border-top:1px solid #F0F2F6;vertical-align:top}
-td:first-child{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--ink);white-space:nowrap}
-td:last-child{color:var(--muted);text-align:right;white-space:nowrap}
-tr.l td:first-child{color:var(--teal);font-weight:600}
-tr.l td:first-child::before{content:"★ ";}
-.foot{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;font-size:11.5px}
-.box{border-radius:10px;padding:8px 10px;background:#F7F3EA;line-height:1.5}
+.t.tmp{border-style:dashed;background:transparent}.t.tmp h2{background:#8A93A6}
+.r{padding:2px 8px 2.5px;border-top:1px solid #F1F3F7;display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:0}
+.r:first-of-type{border-top:0}
+.n{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;white-space:nowrap}
+.v{font-size:10px;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d{grid-column:1/-1;font-size:9.6px;color:#3C455A;line-height:1.35}
+.r.l .n{color:var(--teal)}.r.l .n::before{content:"★ "}
+.foot{display:grid;grid-template-columns:1fr 1.15fr;gap:8px;font-size:10.4px;line-height:1.45}
+.box{border-radius:9px;padding:6px 9px;background:#F7F3EA}.box.cut{background:#F1F5F4}
 .box b{color:var(--ink)}
-.box.cut{background:#F1F5F4}
-.legend{font-size:10.5px;color:var(--teal);font-weight:600}
+.common{font-size:10px;color:var(--muted);padding:5px 8px;border:1px solid var(--line);border-radius:9px;background:#fff;line-height:1.4}
+.common b{font-family:"IBM Plex Mono",monospace;color:var(--ink)}
 </style></head><body>
-<h1>2-morrow 데이터 설계 <small>Supabase (PostgreSQL) · 테이블 7개 · 예시 값은 가상의 데이터</small><span class="legend" style="margin-left:auto">★ = 개인 맞춤에 쓰는 칸</span></h1>
-<div class="grid">
-  <div class="t"><h2>users <span>계정</span></h2><table>
-    <tr><td>username</td><td>study_kim</td></tr><tr><td>password_hash</td><td>scrypt 해시</td></tr><tr><td>created_at</td><td>2026-11-29</td></tr></table></div>
-  <div class="t learn"><h2>profiles <span>설정 + 학습</span></h2><table>
-    <tr><td>prep · travel_min</td><td>30 · 30</td></tr><tr><td>breakfast_min</td><td>20</td></tr><tr><td>day_start · end</td><td>08–23시</td></tr>
-    <tr class="l"><td>duration_factor</td><td>1.30</td></tr><tr class="l"><td>focus_peak</td><td>evening</td></tr><tr><td>stale_days</td><td>3</td></tr></table></div>
-  <div class="t"><h2>events <span>일정</span></h2><table>
-    <tr><td>date</td><td>2026-12-02</td></tr><tr><td>start · end</td><td>18:00 · 21:00</td></tr><tr><td>title</td><td>카페 알바</td></tr>
-    <tr><td>kind</td><td>fixed / sudden</td></tr><tr><td>series_id</td><td>월·수·금 묶음</td></tr><tr><td>memo · remind_min</td><td>앞치마 · 10</td></tr></table></div>
-  <div class="t learn"><h2>tasks <span>할 일</span></h2><table>
-    <tr><td>title</td><td>기획서 작성</td></tr><tr><td>est_min · priority</td><td>90 · 1</td></tr><tr><td>due_date</td><td>2026-12-04</td></tr>
-    <tr class="l"><td>done_at</td><td>12-02 21:40</td></tr><tr class="l"><td>feel</td><td>longer</td></tr><tr class="l"><td>carry_count</td><td>2</td></tr></table></div>
-  <div class="t"><h2>task_blocks <span>AI 배치 결과</span></h2><table>
-    <tr><td>task_id</td><td>→ tasks</td></tr><tr><td>date</td><td>2026-12-02</td></tr><tr><td>start · end</td><td>13:00 · 14:30</td></tr><tr><td>placed_by</td><td>AI / 자동</td></tr></table></div>
-  <div class="t learn"><h2>day_logs <span>날짜별 기록</span></h2><table>
-    <tr><td>date</td><td>2026-12-02</td></tr><tr class="l"><td>breakfast</td><td>false</td></tr><tr><td>plan_tip</td><td>AI 한 줄 조언</td></tr></table></div>
-  <div class="t"><h2>push_devices <span>알림 기기</span></h2><table>
-    <tr><td>endpoint</td><td>푸시 주소</td></tr><tr><td>p256dh · auth</td><td>암호화 키</td></tr></table></div>
-  <div class="t" style="border-style:dashed;background:transparent"><h2 style="background:#8A93A6">Redis <span>임시 데이터</span></h2><table>
-    <tr><td>rl:*</td><td>로그인 시도 횟수</td></tr><tr><td>rem:* · sent:*</td><td>알림 예약</td></tr></table></div>
+<h1>2-morrow 데이터 설계 <small>Supabase(PostgreSQL) · 테이블 7개 · 예시 값은 가상의 데이터</small><span class="legend">★ 개인 맞춤에 쓰는 칸</span></h1>
+<div class="cols">
+  <div class="col">
+    <div class="t"><h2>users <span>계정</span></h2>
+      <div class="r"><span class="n">username</span><span class="v">study_kim</span><span class="d">로그인 아이디 (영문 소문자·숫자 3~20자)</span></div>
+      <div class="r"><span class="n">password_hash · salt</span><span class="v">9c1e… · a7f0…</span><span class="d">되돌릴 수 없게 바꾼 비밀번호와 섞는 값. 원래 비밀번호는 저장 안 함</span></div>
+    </div>
+    <div class="t learn"><h2>profiles <span>개인 설정 + AI가 배운 값</span></h2>
+      <div class="r"><span class="n">prep · travel · breakfast_min</span><span class="v">30 · 30 · 20</span><span class="d">준비·이동·아침식사 시간(분) → 기상 시간 계산</span></div>
+      <div class="r"><span class="n">default_breakfast</span><span class="v">true</span><span class="d">따로 정하지 않은 날 아침을 먹는지</span></div>
+      <div class="r"><span class="n">day_start · day_end</span><span class="v">08:00 · 23:00</span><span class="d">할 일을 넣어도 되는 하루 시간대</span></div>
+      <div class="r"><span class="n">free_wake · earliest_wake</span><span class="v">08:30 · 05:30</span><span class="d">일정 없는 날 기상 · 이보다 일찍은 안 깨움</span></div>
+      <div class="r"><span class="n">auto_plan · cleanup_stale</span><span class="v">true · true</span><span class="d">할 일 자동 배치 · 오래 밀린 할 일 정리 여부</span></div>
+      <div class="r"><span class="n">stale_days</span><span class="v">3</span><span class="d">며칠 넘게 밀리면 정리할지</span></div>
+      <div class="r"><span class="n">notify · wake_notify</span><span class="v">true · true</span><span class="d">모든 알림 · 매일 기상 알림 켜기</span></div>
+      <div class="r"><span class="n">event · task_remind_min</span><span class="v">10 · 0</span><span class="d">일정·할 일 기본 알림 (시작 몇 분 전)</span></div>
+      <div class="r l"><span class="n">duration_factor</span><span class="v">1.30</span><span class="d">할 일이 예상보다 몇 배 걸리는지 → 배치 시간에 곱함</span></div>
+      <div class="r l"><span class="n">focus_peak</span><span class="v">evening</span><span class="d">할 일을 주로 끝내는 시간대 → 중요한 일을 이때 배치</span></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="t"><h2>events <span>일정 (수업·알바·약속)</span></h2>
+      <div class="r"><span class="n">date · start · end_time</span><span class="v">12-02 · 18:00–21:00</span><span class="d">날짜와 시작·끝 시각</span></div>
+      <div class="r"><span class="n">title</span><span class="v">카페 알바</span><span class="d">일정 이름</span></div>
+      <div class="r"><span class="n">kind</span><span class="v">fixed / sudden</span><span class="d">미리 정한 고정 일정 / 갑자기 생긴 일정</span></div>
+      <div class="r"><span class="n">memo</span><span class="v">앞치마 챙기기</span><span class="d">장소·준비물·링크 등 메모</span></div>
+      <div class="r"><span class="n">remind_min</span><span class="v">10</span><span class="d">이 일정만의 알림. 비면 기본값, −1이면 끔</span></div>
+      <div class="r"><span class="n">original_time</span><span class="v">10:30–12:00</span><span class="d">시간이 바뀐 일정의 원래 시간 → ‘변경됨’ 표시</span></div>
+      <div class="r"><span class="n">series_id</span><span class="v">s8fk2m</span><span class="d">요일 반복으로 함께 만든 묶음 → 한꺼번에 수정·삭제</span></div>
+    </div>
+    <div class="t"><h2>task_blocks <span>AI 배치 결과</span></h2>
+      <div class="r"><span class="n">task_id</span><span class="v">→ tasks</span><span class="d">어떤 할 일을 배치했는지 (여러 칸으로 나뉠 수 있음)</span></div>
+      <div class="r"><span class="n">date · start · end_time</span><span class="v">12-02 · 13:00–14:30</span><span class="d">그 할 일을 하는 날짜·시간</span></div>
+      <div class="r"><span class="n">placed_by</span><span class="v">AI / 자동</span><span class="d">AI가 배치 / AI가 안 될 때 규칙으로 배치</span></div>
+    </div>
+    <div class="t"><h2>push_devices <span>알림 받을 기기</span></h2>
+      <div class="r"><span class="n">endpoint · p256dh · auth</span><span class="v">web.push… · BEl6…</span><span class="d">알림 보낼 기기 주소와 암호화 키 (그 기기만 내용을 읽음)</span></div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="t learn"><h2>tasks <span>할 일 (날짜에 묶이지 않음)</span></h2>
+      <div class="r"><span class="n">title</span><span class="v">기획서 작성</span><span class="d">할 일 이름</span></div>
+      <div class="r"><span class="n">est_min · priority</span><span class="v">90 · 1</span><span class="d">예상 시간(분) · 중요도 1 높음 / 2 보통 / 3 낮음</span></div>
+      <div class="r"><span class="n">due_date · memo</span><span class="v">12-04 · 3장 그림</span><span class="d">마감일(없어도 됨) · 메모</span></div>
+      <div class="r"><span class="n">remind_min</span><span class="v">0</span><span class="d">이 할 일만의 알림 (0 = 시작할 때)</span></div>
+      <div class="r l"><span class="n">done_at</span><span class="v">12-02 21:40</span><span class="d">완료 체크한 시각 → 집중 시간대 학습</span></div>
+      <div class="r l"><span class="n">feel</span><span class="v">longer</span><span class="d">완료 후 체감: 빨리 / 비슷 / 더 걸림 → 시간 보정 학습</span></div>
+      <div class="r l"><span class="n">carry_count</span><span class="v">2</span><span class="d">체크 안 해서 다음 날로 미뤄진 횟수</span></div>
+      <div class="r"><span class="n">archived_at</span><span class="v">12-05 08:00</span><span class="d">오래 밀려 정리된 시각 → 자동 배치에서 빠짐</span></div>
+    </div>
+    <div class="t learn"><h2>day_logs <span>날짜별 기록</span></h2>
+      <div class="r l"><span class="n">breakfast</span><span class="v">false</span><span class="d">그날 아침을 먹는지 → 자주 건너뛰는 요일 학습</span></div>
+      <div class="r"><span class="n">plan_tip</span><span class="v">기획서를 수업 뒤에…</span><span class="d">그날 AI가 남긴 한 줄 조언</span></div>
+    </div>
+    <div class="common"><b>모든 표 공통</b> · <b>id</b> 고유 번호 · <b>user_id</b> 누구의 데이터인지(→ users) · <b>created_at</b> 만든 시각<br><b>Redis</b>(임시) · 로그인 시도 횟수, 보낼 알림 예약, 보낸 알림 기록 (자동 삭제)</div>
+  </div>
 </div>
 <div class="foot">
-  <div class="box"><b>어디에?</b> 계정·일정·할 일은 <b>Supabase(서버 DB)</b>, 같은 내용을 휴대폰 브라우저에도 사본으로 둬서 오프라인에서도 열림. <b>왜?</b> 여러 기기에서 같은 계정, 테이블로 개인 기록 분석 가능, 무료.</div>
-  <div class="box cut"><b>모으지 않음</b> 이메일·실명·전화번호·위치. AI에는 아이디 없이 제목·시간만 보냄.<br><b>뺀 칸</b> 일정 <b>장소</b> → 메모로 합침 · <b>배치 못 한 목록</b> → 계산하면 나와서 저장 안 함</div>
+  <div class="box"><b>어디에?</b> 계정·일정·할 일은 <b>Supabase(서버 DB)</b>, 휴대폰 브라우저에 사본을 둬 오프라인에서도 열림. <b>왜?</b> 여러 기기에서 같은 계정, 표로 개인 기록 분석 가능, 무료.</div>
+  <div class="box cut"><b>모으지 않음</b> 이메일·실명·전화번호·위치. AI에는 아이디 없이 제목·시간만 보냄. <b>뺀 칸</b> 일정 <b>장소</b> → 메모로 합침 · <b>배치 못 한 목록</b> → 계산하면 나와서 저장 안 함</div>
 </div>
 </body></html>
