@@ -3,7 +3,7 @@
 <style>
 :root{--ink:#1A2340;--muted:#5B6478;--line:#E3E8EF;--teal:#2C6E6A;--bg:#FFFEF8}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:"IBM Plex Sans KR",sans-serif;color:var(--ink);width:980px;height:590px;padding:14px 16px 12px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;overflow:hidden}
+body{margin:0;background:var(--bg);font-family:"IBM Plex Sans KR",sans-serif;color:var(--ink);width:1060px;height:640px;padding:14px 16px 12px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;overflow:hidden}
 h1{margin:0;font-size:16px;display:flex;align-items:baseline;gap:8px}
 h1 small{font-size:11px;color:var(--muted);font-weight:500}
 h1 .legend{margin-left:auto;font-size:10.5px;color:var(--teal);font-weight:700}
@@ -14,7 +14,7 @@ h1 .legend{margin-left:auto;font-size:10.5px;color:var(--teal);font-weight:700}
 .t h2 span{font-weight:500;font-size:10px;opacity:.8}
 .t.learn h2{background:var(--teal)}
 .t.tmp{border-style:dashed;background:transparent}.t.tmp h2{background:#8A93A6}
-.r{padding:2px 8px 2.5px;border-top:1px solid #F1F3F7;display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:0}
+.r{padding:1.5px 8px 2px;border-top:1px solid #F1F3F7;display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:0}
 .r:first-of-type{border-top:0}
 .n{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;white-space:nowrap}
 .v{font-size:10px;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -37,11 +37,13 @@ h1 .legend{margin-left:auto;font-size:10.5px;color:var(--teal);font-weight:700}
       <div class="r"><span class="n">prep · travel · breakfast_min</span><span class="v">30 · 30 · 20</span><span class="d">준비·이동·아침식사 시간(분) → 기상 시간 계산</span></div>
       <div class="r"><span class="n">default_breakfast</span><span class="v">true</span><span class="d">따로 정하지 않은 날 아침을 먹는지</span></div>
       <div class="r"><span class="n">day_start · day_end</span><span class="v">08:00 · 23:00</span><span class="d">할 일을 넣어도 되는 하루 시간대</span></div>
-      <div class="r"><span class="n">free_wake · earliest_wake</span><span class="v">08:30 · 05:30</span><span class="d">일정 없는 날 기상 · 이보다 일찍은 안 깨움</span></div>
-      <div class="r"><span class="n">auto_plan · cleanup_stale</span><span class="v">true · true</span><span class="d">할 일 자동 배치 · 오래 밀린 할 일 정리 여부</span></div>
-      <div class="r"><span class="n">stale_days</span><span class="v">3</span><span class="d">며칠 넘게 밀리면 정리할지</span></div>
-      <div class="r"><span class="n">notify · wake_notify</span><span class="v">true · true</span><span class="d">모든 알림 · 매일 기상 알림 켜기</span></div>
+      <div class="r"><span class="n">free_wake · earliest_wake</span><span class="v">08:30 · 05:30</span><span class="d">기상 시간(첫 일정이 이르면 더 일찍) · 이보다 일찍은 안 깨움</span></div>
+      <div class="r"><span class="n">auto_plan · cleanup_stale · stale_days</span><span class="v">true · true · 3</span><span class="d">할 일 자동 배치 · 오래 밀린 할 일 정리 · 며칠 넘게 밀리면 정리할지</span></div>
+      <div class="r"><span class="n">notify · wake_notify · due_notify</span><span class="v">true</span><span class="d">모든 알림 · 아침 브리핑 · 마감 못 지킨 할 일 알림</span></div>
       <div class="r"><span class="n">event · task_remind_min</span><span class="v">10 · 0</span><span class="d">일정·할 일 기본 알림 (시작 몇 분 전)</span></div>
+      <div class="r"><span class="n">theme · color_by</span><span class="v">pastel · type</span><span class="d">화면 스타일(기본/파스텔/다크) · 자동 색 기준(종류/중요도)</span></div>
+      <div class="r"><span class="n">carry_high · mid · low</span><span class="v">now · last · next</span><span class="d">시간 안에 못 끝낸 할 일 처리: 오늘 바로 / 오늘 맨 뒤 / 다음 날 / 정리</span></div>
+      <div class="r"><span class="n">connect_key_hash</span><span class="v">3f9a…</span><span class="d">시리·단축어 연결 키 (해시만 저장, 끊으면 지움)</span></div>
       <div class="r l"><span class="n">duration_factor</span><span class="v">1.30</span><span class="d">할 일이 예상보다 몇 배 걸리는지 → 배치 시간에 곱함</span></div>
       <div class="r l"><span class="n">focus_peak</span><span class="v">evening</span><span class="d">할 일을 주로 끝내는 시간대 → 중요한 일을 이때 배치</span></div>
     </div>
@@ -54,6 +56,7 @@ h1 .legend{margin-left:auto;font-size:10.5px;color:var(--teal);font-weight:700}
       <div class="r"><span class="n">memo</span><span class="v">앞치마 챙기기</span><span class="d">장소·준비물·링크 등 메모</span></div>
       <div class="r"><span class="n">remind_min</span><span class="v">10</span><span class="d">이 일정만의 알림. 비면 기본값, −1이면 끔</span></div>
       <div class="r"><span class="n">original_time</span><span class="v">10:30–12:00</span><span class="d">시간이 바뀐 일정의 원래 시간 → ‘변경됨’ 표시</span></div>
+      <div class="r"><span class="n">priority · color · icon</span><span class="v">1 · pink · cake</span><span class="d">중요도 · 직접 고른 색·아이콘 (비면 제목으로 자동)</span></div>
       <div class="r"><span class="n">series_id</span><span class="v">s8fk2m</span><span class="d">요일 반복으로 함께 만든 묶음 → 한꺼번에 수정·삭제</span></div>
     </div>
     <div class="t"><h2>task_blocks <span>AI 배치 결과</span></h2>
@@ -70,7 +73,8 @@ h1 .legend{margin-left:auto;font-size:10.5px;color:var(--teal);font-weight:700}
       <div class="r"><span class="n">title</span><span class="v">기획서 작성</span><span class="d">할 일 이름</span></div>
       <div class="r"><span class="n">est_min · priority</span><span class="v">90 · 1</span><span class="d">예상 시간(분) · 중요도 1 높음 / 2 보통 / 3 낮음</span></div>
       <div class="r"><span class="n">due_date · memo</span><span class="v">12-04 · 3장 그림</span><span class="d">마감일(없어도 됨) · 메모</span></div>
-      <div class="r"><span class="n">remind_min</span><span class="v">0</span><span class="d">이 할 일만의 알림 (0 = 시작할 때)</span></div>
+      <div class="r"><span class="n">remind_min · color · icon</span><span class="v">0 · green · laptop</span><span class="d">이 할 일만의 알림 (0 = 시작할 때) · 색·아이콘</span></div>
+      <div class="r"><span class="n">memo_only</span><span class="v">false</span><span class="d">마감 없는 할 일을 시간표에 안 넣고 메모로만 둠</span></div>
       <div class="r l"><span class="n">done_at</span><span class="v">12-02 21:40</span><span class="d">완료 체크한 시각 → 집중 시간대 학습</span></div>
       <div class="r l"><span class="n">feel</span><span class="v">longer</span><span class="d">완료 후 체감: 빨리 / 비슷 / 더 걸림 → 시간 보정 학습</span></div>
       <div class="r l"><span class="n">carry_count</span><span class="v">2</span><span class="d">체크 안 해서 다음 날로 미뤄진 횟수</span></div>
@@ -80,7 +84,7 @@ h1 .legend{margin-left:auto;font-size:10.5px;color:var(--teal);font-weight:700}
       <div class="r l"><span class="n">breakfast</span><span class="v">false</span><span class="d">그날 아침을 먹는지 → 자주 건너뛰는 요일 학습</span></div>
       <div class="r"><span class="n">plan_tip</span><span class="v">기획서를 수업 뒤에…</span><span class="d">그날 AI가 남긴 한 줄 조언</span></div>
     </div>
-    <div class="common"><b>모든 표 공통</b> · <b>id</b> 고유 번호 · <b>user_id</b> 누구의 데이터인지(→ users) · <b>created_at</b> 만든 시각<br><b>Redis</b>(임시) · 로그인 시도 횟수, 보낼 알림 예약, 보낸 알림 기록 (자동 삭제)</div>
+    <div class="common"><b>모든 표 공통</b> · <b>id</b> 고유 번호 · <b>user_id</b> 누구의 데이터인지(→ users) · <b>created_at</b> 만든 시각<br><b>Redis</b>(임시) · 로그인 시도 횟수, 보낼 알림 예약, 시리로 넣은 항목 대기함 (자동 삭제)</div>
   </div>
 </div>
 <div class="foot">
