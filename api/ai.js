@@ -97,6 +97,16 @@ async function gemini(prompt) {
   return { ok: false, ...last };
 }
 
+// 다른 API(시리 연결)에서도 쓰는 AI 호출: JSON을 돌려주거나 { error } 
+export async function askAI(prompt) {
+  if (!process.env.GROQ_API_KEY && !process.env.GEMINI_API_KEY) return { error: "no_key" };
+  let out = process.env.GROQ_API_KEY ? await groq(prompt) : { ok: false, status: 0, message: "" };
+  if (!out.ok && process.env.GEMINI_API_KEY) out = await gemini(prompt);
+  if (!out.ok) return { error: out.status === 429 ? "rate_limited" : "api_error" };
+  const data = extractJson(out.text || "");
+  return data ? { data } : { error: "invalid_json" };
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") { res.status(405).json({ error: "POST만 받아요" }); return; }
   const user = readToken(req);

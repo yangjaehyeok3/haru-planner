@@ -19,7 +19,7 @@ create table if not exists profiles (
   default_breakfast boolean not null default true,
   day_start         time not null default '08:00',-- 할 일을 넣을 수 있는 시간 시작
   day_end           time not null default '23:00',
-  free_wake         time not null default '08:30',-- 일정 없는 날 기상
+  free_wake         time not null default '08:30',-- 기상 시간 (첫 일정이 이르면 더 일찍)
   earliest_wake     time not null default '05:30',
   auto_plan         boolean not null default true,
   cleanup_stale     boolean not null default true, -- 오래 밀린 할 일 정리
@@ -113,3 +113,17 @@ alter table events add column if not exists series_id text;
 alter table tasks add column if not exists archived_at timestamptz;
 alter table profiles add column if not exists cleanup_stale boolean not null default true;
 alter table profiles add column if not exists stale_days int not null default 3;
+alter table events add column if not exists color text;            -- 사용자가 고른 색 (null = 자동)
+alter table events add column if not exists icon text;             -- 사용자가 고른 아이콘 (null = 제목으로 자동)
+alter table events add column if not exists priority smallint not null default 2;
+alter table tasks add column if not exists color text;
+alter table tasks add column if not exists icon text;
+alter table tasks add column if not exists memo_only boolean not null default false; -- 시간 안 잡고 메모로만
+alter table profiles add column if not exists theme text;          -- basic / pastel / dark (null = 아직 안 고름)
+alter table profiles add column if not exists color_by text not null default 'type'; -- 자동 색 기준: type(종류) / priority(중요도)
+alter table profiles add column if not exists carry_high text not null default 'now';  -- 못 끝낸 할 일 처리(중요도 높음)
+alter table profiles add column if not exists carry_mid text not null default 'last';
+alter table profiles add column if not exists carry_low text not null default 'next';
+alter table profiles add column if not exists due_notify boolean not null default true; -- 마감까지 못 끝낸 할 일 알림
+alter table profiles add column if not exists connect_key_hash text; -- 시리·단축어 연결 키(해시만 저장)
+alter table profiles add column if not exists connect_key_at timestamptz;

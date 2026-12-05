@@ -14,39 +14,67 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#F4F6FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#10141D" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem("2morrow-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: 휴대폰 한 화면 = 상단 제목 + 탭 내용 + 하단 탭바. 넓은 화면에서도 가운데 앱 기둥(최대 560px) */
-:root{
-  --bg:#F4F6FA; --surface:#FFFFFF; --sunk:#E9EDF4; --line:#D9DFE9;
+:root,[data-theme="basic"]{
+  --bg:#F5F7FB; --surface:#FFFFFF; --sunk:#EBEFF6; --line:#DCE2EC;
   --ink:#172033; --muted:#5D6880;
-  --dawn:#E2732A; --dawn-soft:#FCEADD;
-  --task:#1F8A7A; --task-soft:#DDF1EC;
-  --fixed:#3B5BA9; --fixed-soft:#E3E9F7;
-  --danger:#C4373B; --danger-soft:#F8E1E1;
+  --dawn:#F0692B; --dawn-soft:#FDE7DA;
+  --task:#12907A; --task-soft:#DCF3EC;
+  --fixed:#3D6BE0; --fixed-soft:#E3EBFC;
+  --danger:#D63A4A; --danger-soft:#FBE3E6;
   --bar:rgba(255,255,255,.92);
+  --pink:#EF5B8C; --orange:#F2853E; --yellow:#F2B705; --green:#2DB57D; --teal:#22A8B8; --blue:#4C86F0; --purple:#9668E6; --gray:#8590A6;
+  --mix:14%; --mix2:26%; --ink-mix:#000; --ink-k:70%;
   --font-body:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --r:14px; --tabbar:64px;
   --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  color-scheme:light;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+/* 파스텔: 크림·라벤더 바탕, 부드러운 색, 더 둥근 모서리 */
+[data-theme="pastel"]{
+  --bg:#F8F4FC; --surface:#FFFFFF; --sunk:#F0EAF8; --line:#E6DDF2;
+  --ink:#2D2843; --muted:#7A7393;
+  --dawn:#F27B62; --dawn-soft:#FFE8E1;
+  --task:#2FA585; --task-soft:#E0F5EE;
+  --fixed:#6F7FEA; --fixed-soft:#E8EBFD;
+  --danger:#E0526A; --danger-soft:#FDE6EA;
+  --bar:rgba(255,255,255,.9);
+  --pink:#F27FA5; --orange:#F7A06A; --yellow:#F5C84B; --green:#5CC79A; --teal:#5BC2CD; --blue:#7DA6F5; --purple:#B192F0; --gray:#A4ABBD;
+  --mix:24%; --mix2:40%; --ink-mix:#1d1830; --ink-k:62%;
+  --r:18px; color-scheme:light;
+}
+[data-theme="dark"]{
   --bg:#10141D; --surface:#181E2A; --sunk:#222A3A; --line:#2D3648;
   --ink:#E7EBF3; --muted:#97A2B8;
   --dawn:#F2944F; --dawn-soft:#3A2618;
   --task:#4CC3AE; --task-soft:#15322D;
   --fixed:#86A2EA; --fixed-soft:#1E2840;
   --danger:#F07A7D; --danger-soft:#3A1C1E;
-  --bar:rgba(24,30,42,.92); color-scheme:dark}}
-:root[data-theme="dark"]{
+  --bar:rgba(24,30,42,.92);
+  --pink:#F27BA0; --orange:#F59A5C; --yellow:#F2C94C; --green:#4FCB94; --teal:#4CC3CF; --blue:#7EA6F5; --purple:#B193F2; --gray:#9AA4B8;
+  --mix:20%; --mix2:34%; --ink-mix:#fff; --ink-k:72%;
+  color-scheme:dark}
+/* 아직 화면 스타일을 안 골랐으면 휴대폰 설정(다크 모드)을 따름 */
+@media (prefers-color-scheme:dark){:root:not([data-theme]){
   --bg:#10141D; --surface:#181E2A; --sunk:#222A3A; --line:#2D3648;
   --ink:#E7EBF3; --muted:#97A2B8;
   --dawn:#F2944F; --dawn-soft:#3A2618;
   --task:#4CC3AE; --task-soft:#15322D;
   --fixed:#86A2EA; --fixed-soft:#1E2840;
   --danger:#F07A7D; --danger-soft:#3A1C1E;
-  --bar:rgba(24,30,42,.92); color-scheme:dark}
+  --bar:rgba(24,30,42,.92);
+  --pink:#F27BA0; --orange:#F59A5C; --yellow:#F2C94C; --green:#4FCB94; --teal:#4CC3CF; --blue:#7EA6F5; --purple:#B193F2; --gray:#9AA4B8;
+  --mix:20%; --mix2:34%; --ink-mix:#fff; --ink-k:72%;
+  color-scheme:dark}}
+/* 색 팔레트: --c(대표색) → 카드 바탕·글자색은 테마에 맞게 섞어서 */
+.c-pink{--c:var(--pink)}.c-orange{--c:var(--orange)}.c-yellow{--c:var(--yellow)}.c-green{--c:var(--green)}
+.c-teal{--c:var(--teal)}.c-blue{--c:var(--blue)}.c-purple{--c:var(--purple)}.c-gray{--c:var(--gray)}
+.tint{--c-soft:color-mix(in srgb,var(--c) var(--mix),var(--surface));--c-ic:color-mix(in srgb,var(--c) var(--mix2),var(--surface));--c-ink:color-mix(in srgb,var(--c) var(--ink-k),var(--ink-mix))}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
@@ -265,6 +293,7 @@ details.archived{display:grid;gap:8px}
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}
 .toggle span{font-weight:600}
 .toggle small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.toggle>button.btn-sm{flex:none;white-space:nowrap}
 .switch{position:relative;width:52px;height:32px;min-height:0;flex:none;border-radius:16px;background:var(--sunk);border:1px solid var(--line);padding:0}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--muted);transition:transform .15s}
 .switch[aria-checked="true"]{background:var(--dawn);border-color:var(--dawn)}
@@ -315,6 +344,67 @@ details.archived{display:grid;gap:8px}
 .err{color:var(--danger);font-size:13px;margin:0;min-height:1.2em}
 .demo{border:1px dashed var(--line);border-radius:12px;padding:12px;display:grid;gap:8px;font-size:13px;color:var(--muted)}
 .demo code{font-family:var(--font-mono);color:var(--ink);background:var(--sunk);padding:1px 6px;border-radius:5px}
+
+/* 일정·할 일 카드 (색 + 아이콘) */
+.item.tint{background:var(--c-soft);border-left-color:var(--c);grid-template-columns:40px minmax(0,1fr) auto;column-gap:11px;align-items:center;padding:9px 8px 9px 10px;border-radius:calc(var(--r) - 2px)}
+.ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--c-ic);color:var(--c-ink);flex:none}
+.ic svg{width:21px;height:21px}
+.ic.sm{width:34px;height:34px}.ic.sm svg{width:18px;height:18px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--c-ink);color:var(--surface);letter-spacing:.01em;white-space:nowrap}
+.item.tint .tcheck::before{border-color:var(--c-ink)}
+.item.tint .tcheck[aria-pressed="true"]::before{background:var(--c-ink)}
+.item.tint .tcheck{margin:-6px -2px -6px 0}
+.item.tint .meta .tr{color:var(--c-ink)}
+.flag{font-size:11px;font-weight:700;color:var(--c-ink);background:var(--c-ic);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.tasks li.tint{grid-template-columns:auto 34px minmax(0,1fr);border-left:4px solid var(--c);gap:10px}
+.memo-li{display:grid;gap:8px}
+/* 색·아이콘 고르기 */
+.swatches{display:grid;grid-template-columns:auto repeat(8,minmax(0,34px));gap:6px;align-items:center}
+.swatches button{width:100%;aspect-ratio:1;height:auto;min-height:0;padding:0;border-radius:50%;background:var(--c);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.swatches button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.swatches .auto{width:auto;aspect-ratio:auto;min-height:34px;border-radius:999px;padding:0 10px;background:var(--bg);border:1px solid var(--line);font-size:13px;box-shadow:none;color:var(--ink)}
+.swatches .auto[aria-pressed="true"]{background:var(--ink);color:var(--bg);box-shadow:none}
+details.iconbox summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:600;min-height:40px}
+details.iconbox summary::-webkit-details-marker{display:none}
+details.iconbox summary::after{content:"바꾸기";margin-left:auto;font-size:13px;color:var(--fixed);font-weight:600}
+details.iconbox[open] summary::after{content:"접기"}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:6px}
+.icons button{min-height:44px;padding:0;display:grid;place-items:center;border-radius:12px;background:var(--bg);color:var(--ink)}
+.icons button svg{width:20px;height:20px}
+.icons button[aria-pressed="true"]{background:var(--c-ink);color:var(--surface);border-color:transparent}
+.icons .auto{grid-column:span 2;font-size:13px}
+.pv{pointer-events:none}
+.pv .item{min-height:0}
+.lookbox{display:grid;gap:10px;background:var(--bg);border-radius:12px;padding:10px 12px}
+/* 화면 스타일 고르기 */
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.theme-opt{padding:8px;border-radius:16px;display:grid;gap:8px;min-height:0;background:var(--surface);border:2px solid var(--line);font-weight:600}
+.theme-opt[aria-pressed="true"]{border-color:var(--dawn);box-shadow:0 0 0 3px color-mix(in srgb,var(--dawn) 25%,transparent)}
+.theme-pv{background:var(--bg);border-radius:12px;padding:8px;display:grid;gap:5px;border:1px solid var(--line);color:var(--ink)}
+.theme-pv i{display:block;height:15px;border-radius:6px;background:var(--c-soft);border-left:3px solid var(--c)}
+.theme-pv i:first-child{height:9px;width:55%;background:var(--ink);border:0;opacity:.85}
+.theme-opt small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+/* 넓은 화면(태블릿)에서 색 설명 */
+.legend{display:none}
+@media (min-width:1100px){
+  .legend{display:grid;position:fixed;top:150px;left:calc(50% + 300px);width:250px;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+  .legend h3{font-size:14px}.legend h3 small{font-weight:500;color:var(--muted)}
+  .legend ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .legend li{display:flex;gap:10px;align-items:center;font-size:13px}
+  .legend .sw{width:34px;height:22px;border-radius:7px;background:var(--c-soft);border:1.5px solid var(--c);flex:none}
+}
+/* 시리·단축어 */
+.url{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 8px 8px 12px}
+.url small{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--muted)}
+.url code{font-family:var(--font-mono);font-size:11.5px;overflow-wrap:anywhere;color:var(--ink);line-height:1.4}
+details.guide{background:var(--bg);border-radius:12px;padding:10px 12px}
+details.guide summary{font-weight:600;cursor:pointer;min-height:28px}
+details.guide ol{margin:8px 0 2px;padding-left:20px;display:grid;gap:7px;font-size:14px}
+details.guide li b{font-weight:700}
+.say{display:inline-block;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:1px 7px;font-weight:600}
+.rules{display:grid;gap:8px}
+.rules label{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;font-size:14px;color:var(--ink);letter-spacing:0}
+.rules label select{min-height:42px}
 @media (prefers-reduced-motion:reduce){.spin,.sheet{animation:none}.switch::after{transition:none}}
 </style>
 </head>
@@ -405,15 +495,18 @@ details.archived{display:grid;gap:8px}
       <div class="card alarm-hero">
         <div class="wake" id="wakeTime">--:--</div>
         <div class="calc" id="wakeCalc"></div>
-        <div id="ringBox" hidden class="ringing"><span id="ringText">일어날 시간이에요</span><button class="btn-sm" id="ringStop">끄기</button></div>
-        <button class="btn-block" id="armBtn">앱을 켜 둔 채 소리로 깨우기</button>
         <button class="btn-ghost btn-sm" id="copyAlarm">시간 복사</button>
-        <p class="hint" id="armHint"></p>
       </div>
       <div class="card">
         <div class="toggle">
-          <span>매일 기상 알림<small id="wakeNote">휴대폰 알림으로 깨워요. 앱을 닫아 둬도 와요.</small></span>
-          <button class="switch" id="wakeSwitch" role="switch" aria-checked="true" aria-label="매일 기상 알림"></button>
+          <span>아이폰 알람 자동 맞추기<small>소리 나는 진짜 시계 앱 알람을 매일 밤 이 시간으로 맞춰요 (단축어 한 번 설정)</small></span>
+          <button class="btn-sm" id="goAlarmSetup">설정하기</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="toggle">
+          <span>아침 브리핑 알림<small id="wakeNote">기상 시간에 오늘 일정을 잠금 화면 알림으로 보여 줘요.</small></span>
+          <button class="switch" id="wakeSwitch" role="switch" aria-checked="true" aria-label="아침 브리핑 알림"></button>
         </div>
       </div>
       <div class="card">
@@ -424,14 +517,14 @@ details.archived{display:grid;gap:8px}
       </div>
       <p class="section-label">기상 계산 기준</p>
       <div class="card">
-        <p class="hint">기상 시간 = 첫 일정 − 이동 − 준비 − (아침식사)</p>
+        <p class="hint">정한 기상 시간에 깨워요. 첫 일정이 이르면 <b>첫 일정 − 이동 − 준비 − 아침</b>으로 더 일찍 깨워요.</p>
         <div class="grid3">
           <label>준비(분)<input type="number" inputmode="numeric" id="sPrep" min="0" max="180" step="5"></label>
           <label>이동(분)<input type="number" inputmode="numeric" id="sTravel" min="0" max="240" step="5"></label>
           <label>아침(분)<input type="number" inputmode="numeric" id="sMeal" min="0" max="120" step="5"></label>
         </div>
         <div class="grid2">
-          <label>일정 없는 날 기상<input type="time" id="sFree"></label>
+          <label>기상 시간<input type="time" id="sFree"></label>
           <label>가장 이른 기상<input type="time" id="sEarliest"></label>
         </div>
       </div>
@@ -447,6 +540,13 @@ details.archived{display:grid;gap:8px}
         <div class="list-row"><span><b id="whoName"></b> 님</span><button class="btn-sm" id="logoutBtn">로그아웃</button></div>
         <div class="status" id="syncStatus">불러오는 중…</div>
       </div>
+      <p class="section-label">화면</p>
+      <div class="card">
+        <div class="themes" id="themePick"></div>
+        <div class="field"><span class="flabel">자동 색 기준 <small>(종류별: 수업·과제·운동… / 직접 고른 색이 있으면 그 색)</small></span>
+          <div class="seg" id="colorBySeg"><button type="button" data-by="type">종류별</button><button type="button" data-by="priority">중요도별</button></div>
+        </div>
+      </div>
       <p class="section-label">AI가 배운 나</p>
       <div class="card"><ul class="insight" id="insightList"></ul></div>
       <p class="section-label">알림</p>
@@ -458,6 +558,10 @@ details.archived{display:grid;gap:8px}
         <div class="grid2" id="notifyOpts">
           <label>일정 기본 알림<select id="sEvRemind" class="remind-sel"></select></label>
           <label>할 일 기본 알림<select id="sTkRemind" class="remind-sel"></select></label>
+        </div>
+        <div class="toggle" id="dueRow">
+          <span>마감 못 지킨 할 일 알림<small>마감날 밤 9시까지 체크 안 되면, 그리고 다음 날 아침에 알려 줘요</small></span>
+          <button class="switch" id="dueSwitch" role="switch" aria-checked="true" aria-label="마감 못 지킨 할 일 알림"></button>
         </div>
         <p class="hint" id="pushHelp"></p>
         <div class="row">
@@ -476,6 +580,35 @@ details.archived{display:grid;gap:8px}
           <button class="switch" id="staleSwitch" role="switch" aria-checked="true" aria-label="오래 밀린 할 일 정리"></button>
         </div>
         <label id="staleDaysBox">정리 기준<select id="sStaleDays"><option value="3">3일 넘게 밀리면</option><option value="5">5일 넘게 밀리면</option><option value="7">7일 넘게 밀리면</option></select></label>
+        <p class="hint" id="staleNote">중요도 높음은 정리하지 않고, 마감이 지나면 가장 먼저 배치해요.</p>
+      </div>
+      <p class="section-label">시간 안에 못 끝낸 할 일</p>
+      <div class="card">
+        <p class="hint">할 일 시간이 지났는데 체크가 안 되어 있으면, 중요도에 따라 이렇게 옮겨요.</p>
+        <div class="rules" id="carryRules"></div>
+      </div>
+      <p class="section-label">시리 · 단축어</p>
+      <div class="card" id="siriCard">
+        <p class="hint">아이폰 <b>단축어</b> 앱에 연결하면 <span class="say">시리야, 오늘 일정</span>으로 브리핑을 듣고, 말로 일정·할 일을 넣고, 매일 밤 시계 앱 알람도 자동으로 맞춰요.</p>
+        <div id="siriKeyBox" style="display:grid;gap:8px"></div>
+        <details class="guide" id="guideBrief"><summary>① 시리로 오늘 일정 듣기</summary><ol>
+          <li><b>단축어</b> 앱 → 오른쪽 위 <b>＋</b>로 새 단축어 만들기</li>
+          <li>동작 검색에 ‘URL’ → <b>URL의 콘텐츠 가져오기</b>(Get Contents of URL) 추가 → 주소에 위 <b>브리핑 주소</b> 붙여넣기</li>
+          <li>동작 검색에 ‘말하기’ → <b>텍스트 말하기</b>(Speak Text) 추가</li>
+          <li>맨 위 이름을 <b>오늘 일정</b>으로 바꾸고 완료 → <span class="say">시리야, 오늘 일정</span></li>
+        </ol></details>
+        <details class="guide" id="guideAdd"><summary>② 시리로 일정·할 일 넣기</summary><ol>
+          <li>새 단축어 → <b>텍스트 받아쓰기</b>(Dictate Text) 추가</li>
+          <li><b>URL의 콘텐츠 가져오기</b> 추가 → 주소에 <b>추가 주소</b> 붙여넣기 → 동작을 펼쳐 방법 <b>POST</b>, 요청 본문 <b>JSON</b> → 새로운 필드 <b>텍스트</b>: 키 <code>text</code>, 값은 <b>받아쓴 텍스트</b></li>
+          <li><b>텍스트 말하기</b> 추가</li>
+          <li>이름을 <b>일정 추가</b>로 저장 → <span class="say">시리야, 일정 추가</span> → <span class="say">내일 오후 3시 팀플 회의</span> 또는 <span class="say">금요일까지 보고서 쓰기</span></li>
+        </ol><p class="hint" style="margin-top:6px">시각이 있으면 일정, 없으면 할 일로 넣어요. 앱을 열면 반영되고 할 일은 AI가 빈 시간에 배치해요.</p></details>
+        <details class="guide" id="guideAlarm"><summary>③ 매일 밤 아이폰 알람 자동 맞추기</summary><ol>
+          <li>단축어 앱 아래 <b>자동화</b> → <b>＋</b> → <b>특정 시간</b> → 밤 10시, 매일, <b>즉시 실행</b></li>
+          <li><b>URL의 콘텐츠 가져오기</b> 추가 → 주소에 <b>기상 주소</b> 붙여넣기 (내일 기상 시간을 07:40처럼 돌려줘요)</li>
+          <li>동작 검색에 ‘알람’ → <b>알람 생성</b>(Create Alarm) 추가 → 시간에 <b>URL의 콘텐츠</b>, 레이블 <b>2-morrow 기상</b></li>
+          <li>시간이 안 들어가면 2와 3 사이에 <b>입력에서 날짜 가져오기</b>(Get Dates from Input)를 넣어 주세요</li>
+        </ol><p class="hint" style="margin-top:6px">진짜 시계 알람이라 무음 모드에서도 울려요. 지난 알람은 시계 앱에 꺼진 채 남으니 가끔 지워 주세요.</p></details>
       </div>
       <p class="section-label">하루 활동 시간</p>
       <div class="card">
@@ -488,7 +621,7 @@ details.archived{display:grid;gap:8px}
       <p class="section-label">앱</p>
       <div class="list">
         <div><b>아이폰에 설치하기</b><p class="hint">Safari로 열고 공유 → 홈 화면에 추가를 누르세요.</p></div>
-        <div><b>알람 안내</b><p class="hint">웹앱 알람은 앱을 열어 둔 동안에만 울려요. 시계 앱에도 같은 시간을 맞춰 두세요.</p></div>
+        <div><b>알람 안내</b><p class="hint">웹 알림은 소리 알람이 아니에요. 깨우는 알람은 위 ‘시리 · 단축어’ ③으로 시계 앱에 자동으로 맞춰 두세요.</p></div>
         <button class="list-row btn-danger" id="resetAll">모든 데이터 지우기</button>
         <div id="resetConfirm" hidden class="row"><span class="hint" style="flex:1 1 100%">정말 지울까요? 되돌릴 수 없어요.</span><button id="resetYes" class="btn-sm btn-danger">지우기</button><button id="resetNo" class="btn-sm">취소</button></div>
       </div>
@@ -535,6 +668,8 @@ details.archived{display:grid;gap:8px}
         <label>시작<input type="time" id="evStart" value="09:00" required></label>
         <label>끝<input type="time" id="evEnd" value="10:30" required></label>
       </div>
+      <div class="field"><span class="flabel">중요도</span><div class="pick pri3" data-for="evPri"><button type="button" data-v="1"><i class="pd p1"></i>높음</button><button type="button" data-v="2"><i class="pd p2"></i>보통</button><button type="button" data-v="3"><i class="pd p3"></i>낮음</button></div><input type="hidden" id="evPri" value="2"></div>
+      <div class="lookbox" id="evLook"></div>
       <label>알림<select id="evRemind" class="remind-sel"></select></label>
       <label>메모 (선택)<textarea id="evMemo" maxlength="500" placeholder="장소, 준비물, 링크, 기억할 것…"></textarea></label>
       <div class="toggle">
@@ -557,6 +692,8 @@ details.archived{display:grid;gap:8px}
       <div class="field"><span class="flabel">중요도</span><div class="pick pri3" data-for="tkPri"><button type="button" data-v="1"><i class="pd p1"></i>높음</button><button type="button" data-v="2"><i class="pd p2"></i>보통</button><button type="button" data-v="3"><i class="pd p3"></i>낮음</button></div><input type="hidden" id="tkPri" value="2"></div>
       <div class="field"><span class="flabel">걸리는 시간</span><div class="pick scroll" data-for="tkMin"><button type="button" data-v="15">15분</button><button type="button" data-v="30">30분</button><button type="button" data-v="45">45분</button><button type="button" data-v="60">1시간</button><button type="button" data-v="90">1시간 30분</button><button type="button" data-v="120">2시간</button><button type="button" data-v="180">3시간</button></div><input type="hidden" id="tkMin" value="60"></div>
       <label>마감 (선택)<input type="date" id="tkDue"></label>
+      <div class="field" id="tkPlanBox"><span class="flabel">마감이 없는 할 일은</span><div class="pick" data-for="tkPlan"><button type="button" data-v="ai">AI가 빈 시간에 넣기</button><button type="button" data-v="memo">메모로만 두기</button></div><input type="hidden" id="tkPlan" value="ai"><p class="hint" id="tkPlanHint"></p></div>
+      <div class="lookbox" id="tkLook"></div>
       <label>알림<select id="tkRemind" class="remind-sel"></select></label>
       <label>메모 (선택)<textarea id="tkMemo" maxlength="500" placeholder="참고 자료, 세부 할 일…"></textarea></label>
       <button class="btn-task btn-block" type="submit">할 일 추가</button>
@@ -597,6 +734,8 @@ details.archived{display:grid;gap:8px}
       <label>시작<input type="time" id="shStart" required></label>
       <label>끝<input type="time" id="shEnd" required></label>
     </div>
+    <div class="field"><span class="flabel">중요도</span><div class="pick pri3" data-for="shPri"><button type="button" data-v="1"><i class="pd p1"></i>높음</button><button type="button" data-v="2"><i class="pd p2"></i>보통</button><button type="button" data-v="3"><i class="pd p3"></i>낮음</button></div><input type="hidden" id="shPri" value="2"></div>
+    <div class="lookbox" id="shLook"></div>
     <label>알림<select id="shRemind" class="remind-sel"></select></label>
     <label>메모<textarea id="shMemo" maxlength="500" placeholder="장소, 준비물, 링크, 기억할 것…"></textarea></label>
     <div id="shScopeBox" hidden style="display:grid;gap:6px">
@@ -617,12 +756,25 @@ details.archived{display:grid;gap:8px}
     <div class="field"><span class="flabel">중요도</span><div class="pick pri3" data-for="tePri"><button type="button" data-v="1"><i class="pd p1"></i>높음</button><button type="button" data-v="2"><i class="pd p2"></i>보통</button><button type="button" data-v="3"><i class="pd p3"></i>낮음</button></div><input type="hidden" id="tePri" value="2"></div>
     <div class="field"><span class="flabel">걸리는 시간</span><div class="pick scroll" data-for="teMin"><button type="button" data-v="15">15분</button><button type="button" data-v="30">30분</button><button type="button" data-v="45">45분</button><button type="button" data-v="60">1시간</button><button type="button" data-v="90">1시간 30분</button><button type="button" data-v="120">2시간</button><button type="button" data-v="180">3시간</button></div><input type="hidden" id="teMin" value="60"></div>
     <label>마감 (선택)<input type="date" id="teDue"></label>
+    <div class="field" id="tePlanBox"><span class="flabel">마감이 없는 할 일은</span><div class="pick" data-for="tePlan"><button type="button" data-v="ai">AI가 빈 시간에 넣기</button><button type="button" data-v="memo">메모로만 두기</button></div><input type="hidden" id="tePlan" value="ai"><p class="hint" id="tePlanHint"></p></div>
+    <div class="lookbox" id="teLook"></div>
     <label>알림<select id="teRemind" class="remind-sel"></select></label>
     <label>메모<textarea id="teMemo" maxlength="500" placeholder="참고 자료, 세부 할 일…"></textarea></label>
     <button type="submit" class="btn-task btn-block">저장</button>
     <button type="button" id="teDelete" class="btn-danger btn-block">할 일 삭제</button>
   </form>
 </div>
+
+<!-- 화면 스타일 고르기 (처음 한 번, 설정에서도 바꿀 수 있음) -->
+<div class="sheet-bg" id="themeSheet" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="themeH">
+    <div class="sheet-head"><h2 id="themeH">화면 스타일을 골라 주세요</h2></div>
+    <p class="hint">누르면 바로 바뀌어요. 나중에 설정 → 화면에서 언제든 바꿀 수 있어요.</p>
+    <div class="themes" id="themePick2"></div>
+    <button class="btn-dawn btn-block" id="themeDone">이 스타일로 시작</button>
+  </div>
+</div>
+<aside class="legend" id="legend" aria-label="색상 설명"></aside>
 
 <div class="toast" id="toast" hidden></div>
 <div class="feel" id="feelBar" hidden role="dialog" aria-labelledby="feelQ">
@@ -649,6 +801,74 @@ const WD = ["일","월","화","수","목","금","토"];
 const relDay = s => s === today() ? "오늘" : s === addDays(today(),1) ? "내일" : s === addDays(today(),-1) ? "어제" : "";
 const dayLabel = s => { const d = new Date(s + "T00:00"); const rel = relDay(s); return `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})${rel ? " · " + rel : ""}`; };
 const uid = () => Math.random().toString(36).slice(2, 10);
+// 받침에 맞는 조사: 을/를
+const eul = w => { const c = String(w).trim().slice(-1).charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? "을" : "를"; };
+/* ---------- 색 · 아이콘 ---------- */
+// 아이콘: Lucide (ISC 라이선스)
+const ICON_SVG = {"cake":"<path d=\"M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8\"/><path d=\"M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1\"/><path d=\"M2 21h20\"/><path d=\"M7 8v3\"/><path d=\"M12 8v3\"/><path d=\"M17 8v3\"/><path d=\"M7 4h.01\"/><path d=\"M12 4h.01\"/><path d=\"M17 4h.01\"/>","pencil-line":"<path d=\"M12 20h9\"/><path d=\"M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z\"/><path d=\"m15 5 3 3\"/>","presentation":"<path d=\"M2 3h20\"/><path d=\"M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3\"/><path d=\"m7 21 5-5 5 5\"/>","flag":"<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\"/><line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\"/>","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\"/><path d=\"M22 10v6\"/><path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\"/>","book-open":"<path d=\"M12 7v14\"/><path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\"/>","laptop":"<path d=\"M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16\"/>","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\"/>","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>","dumbbell":"<path d=\"M14.4 14.4 9.6 9.6\"/><path d=\"M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z\"/><path d=\"m21.5 21.5-1.4-1.4\"/><path d=\"M3.9 3.9 2.5 2.5\"/><path d=\"M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z\"/>","footprints":"<path d=\"M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z\"/><path d=\"M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z\"/><path d=\"M16 17h4\"/><path d=\"M4 13h4\"/>","stethoscope":"<path d=\"M11 2v2\"/><path d=\"M5 2v2\"/><path d=\"M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1\"/><path d=\"M8 15a6 6 0 0 0 12 0v-3\"/><circle cx=\"20\" cy=\"10\" r=\"2\"/>","utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>","coffee":"<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>","shopping-cart":"<circle cx=\"8\" cy=\"21\" r=\"1\"/><circle cx=\"19\" cy=\"21\" r=\"1\"/><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/>","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>","heart":"<path d=\"M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z\"/>","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\"/>","music":"<path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/>","clapperboard":"<path d=\"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z\"/><path d=\"m6.2 5.3 3.1 3.9\"/><path d=\"m12.4 3.4 3.1 4\"/><path d=\"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z\"/>","gamepad-2":"<line x1=\"6\" x2=\"10\" y1=\"11\" y2=\"11\"/><line x1=\"8\" x2=\"8\" y1=\"9\" y2=\"13\"/><line x1=\"15\" x2=\"15.01\" y1=\"12\" y2=\"12\"/><line x1=\"18\" x2=\"18.01\" y1=\"10\" y2=\"10\"/><path d=\"M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z\"/>","bed":"<path d=\"M2 4v16\"/><path d=\"M2 8h18a2 2 0 0 1 2 2v10\"/><path d=\"M2 17h20\"/><path d=\"M6 8v9\"/>","calendar":"<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/>","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>","pill":"<path d=\"m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z\"/><path d=\"m8.5 8.5 7 7\"/>","sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"/><path d=\"M20 3v4\"/><path d=\"M22 5h-4\"/><path d=\"M4 17v2\"/><path d=\"M5 18H3\"/>","phone":"<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\"/>","bus":"<path d=\"M8 6v6\"/><path d=\"M15 6v6\"/><path d=\"M2 12h19.6\"/><path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><path d=\"M9 18h5\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>","alarm-clock":"<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l2 2\"/><path d=\"M5 3 2 6\"/><path d=\"m22 6-3-3\"/><path d=\"M6.38 18.7 4 21\"/><path d=\"M17.64 18.67 20 21\"/>","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>","brush":"<path d=\"m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08\"/><path d=\"M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z\"/>"};
+const ICON_LABEL = { cake: "생일", "pencil-line": "시험", presentation: "발표", flag: "마감", "graduation-cap": "수업", "book-open": "공부", laptop: "과제", briefcase: "알바·일",
+  users: "모임·회의", dumbbell: "운동", footprints: "산책", stethoscope: "병원", utensils: "식사", coffee: "카페", "shopping-cart": "장보기", house: "집안일", heart: "데이트",
+  plane: "여행", music: "음악", clapperboard: "영화", "gamepad-2": "게임", bed: "잠", calendar: "일정", "circle-check": "할 일", star: "중요", pill: "약", sparkles: "특별",
+  phone: "전화", bus: "이동", "alarm-clock": "알람", sun: "아침", brush: "미용" };
+const ICON_KEYS = Object.keys(ICON_LABEL);
+const svgIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_SVG[k] || ICON_SVG.calendar}</svg>`;
+const COLORS = [["pink","분홍"],["orange","주황"],["yellow","노랑"],["green","초록"],["teal","청록"],["blue","파랑"],["purple","보라"],["gray","회색"]];
+const CATS = {
+  exam:    { label: "중요 (시험·발표·마감)", short: "시험·발표", color: "pink" },
+  work:    { label: "과제·업무·알바", short: "과제·일", color: "green" },
+  study:   { label: "수업·공부", short: "공부", color: "yellow" },
+  health:  { label: "운동·건강", short: "건강", color: "blue" },
+  routine: { label: "일상·루틴 (식사·집안일)", short: "일상", color: "purple" },
+  social:  { label: "약속·개인 일정", short: "약속", color: "orange" },
+  etc:     { label: "그 밖의 일정", short: "", color: "teal" }
+};
+// 제목 낱말로 종류와 아이콘을 자동으로 (위에서부터 먼저 맞는 것)
+const LOOK_RULES = [
+  [/생일|생파|기념일/, "social", "cake"],
+  [/시험|중간고사|기말고사|퀴즈|자격증/, "exam", "pencil-line"],
+  [/발표|프레젠|피티/, "exam", "presentation"],
+  [/마감|제출|데드라인/, "exam", "flag"],
+  [/수업|강의|전공|교양|세미나/, "study", "graduation-cap"],
+  [/공부|복습|예습|단어|독서|스터디|과외|학원|인강|문제집|책/, "study", "book-open"],
+  [/알바|근무|출근|퇴근|회사|인턴/, "work", "briefcase"],
+  [/회의|미팅|팀플|면접|상담/, "work", "users"],
+  [/과제|레포트|리포트|보고서|기획서|코딩|프로젝트|개발|논문|작성|자료|ppt/i, "work", "laptop"],
+  [/러닝|런닝|조깅|산책|걷기/, "health", "footprints"],
+  [/헬스|운동|요가|필라테스|수영|축구|농구|테니스|배드민턴|자전거|등산|클라이밍/, "health", "dumbbell"],
+  [/병원|치과|진료|검진|한의원/, "health", "stethoscope"],
+  [/약 먹|영양제|복용/, "health", "pill"],
+  [/카페|커피/, "social", "coffee"],
+  [/아침|점심|저녁|식사|밥|브런치|요리/, "routine", "utensils"],
+  [/기상|낮잠|수면/, "routine", "bed"],
+  [/장보기|마트|쇼핑|택배/, "routine", "shopping-cart"],
+  [/청소|빨래|설거지|집안일|정리정돈|분리수거/, "routine", "house"],
+  [/미용실|헤어|네일/, "routine", "brush"],
+  [/전화|통화/, "social", "phone"],
+  [/여행|비행기|공항/, "social", "plane"],
+  [/버스|기차|ktx|귀가|본가/i, "social", "bus"],
+  [/공연|콘서트|노래|음악|악기|피아노/, "social", "music"],
+  [/영화|드라마|넷플/, "social", "clapperboard"],
+  [/게임/, "social", "gamepad-2"],
+  [/데이트|여자친구|남자친구|여친|남친/, "social", "heart"],
+  [/약속|만남|모임|친구|술|회식|파티|동아리/, "social", "users"],
+];
+function autoCat(title, kind) {
+  const hit = LOOK_RULES.find(([re]) => re.test(title || ""));
+  return hit ? { cat: hit[1], icon: hit[2] } : { cat: "etc", icon: kind === "task" ? "circle-check" : "calendar" };
+}
+const PRI_COLOR = { 1: "pink", 2: "yellow", 3: "blue" };
+// 카드에 쓸 색·아이콘: 직접 고른 것 → 없으면 자동(종류별 또는 중요도별)
+function look(x, kind) {
+  const a = autoCat(x.title, kind), pri = +x.priority || 2;
+  const autoColor = S.settings.colorBy === "priority" ? PRI_COLOR[pri] : CATS[a.cat].color;
+  return { color: x.color || autoColor, icon: x.icon || a.icon, cat: a.cat, autoColor, autoIcon: a.icon };
+}
+function tagText(x, kind, lk) {
+  const pri = +x.priority || 2, name = CATS[lk.cat].short;
+  if (kind === "task") return `${name || "할 일"} · ${{1:"높음",2:"보통",3:"낮음"}[pri]}`;
+  return `${name || "일정"}${pri === 1 ? " · 중요" : pri === 3 ? " · 낮음" : ""}`;
+}
+
 let toastT;
 function toast(msg, action) {
   const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT);
@@ -667,7 +887,8 @@ function undoable(msg) {
 /* ---------- 상태 ---------- */
 const DEFAULT = () => ({
   v: 1, events: [], tasks: [], plans: {}, breakfast: {},
-  settings: { prep: 30, travel: 30, meal: 20, dayStart: "08:00", dayEnd: "23:00", free: "08:30", earliest: "05:30", defaultBreakfast: true, autoPlan: true, cleanupStale: true, staleDays: 3, notify: false, wakeNotify: true, eventRemind: 10, taskRemind: 0 }
+  settings: { prep: 30, travel: 30, meal: 20, dayStart: "08:00", dayEnd: "23:00", free: "08:30", earliest: "05:30", defaultBreakfast: true, autoPlan: true, cleanupStale: true, staleDays: 3, notify: false, wakeNotify: true, eventRemind: 10, taskRemind: 0,
+    theme: null, colorBy: "type", carry: { 1: "now", 2: "last", 3: "next" }, dueNotify: true }
 });
 let S = DEFAULT();
 let view = today();
@@ -733,23 +954,27 @@ const aiErrorText = code => ({ rate_limited: "AI 사용량이 잠시 많아요."
 /* ---------- 계산 ---------- */
 const eventsOn = d => S.events.filter(e => e.date === d).sort((a,b) => toMin(a.start) - toMin(b.start));
 const hasBreakfast = d => d in S.breakfast ? !!S.breakfast[d] : !!S.settings.defaultBreakfast;
+// 기상: 정한 기상 시간에 일어남. 첫 일정이 일러서 그 시간으론 늦으면 (첫 일정 − 이동 − 준비 − 아침)으로 당김
 function wakeInfo(d) {
   const st = S.settings, evs = eventsOn(d);
   const bf = hasBreakfast(d);
-  const meal = bf ? +st.meal || 0 : 0;
-  if (!evs.length) { const w = toMin(st.free); return { wake: w, first: null, ready: w + (+st.prep||0) + meal, bf, meal }; }
+  const meal = bf ? +st.meal || 0 : 0, prep = +st.prep || 0;
+  const set = toMin(st.free);
+  if (!evs.length) return { wake: set, first: null, ready: set + prep + meal, bf, meal, bySet: true };
   const first = evs[0];
-  let w = toMin(first.start) - (+st.travel||0) - (+st.prep||0) - meal;
-  const early = toMin(st.earliest), clamped = w < early;
+  const need = toMin(first.start) - (+st.travel||0) - prep - meal;
+  let w = Math.min(set, need);
+  const bySet = set <= need, early = toMin(st.earliest), clamped = w < early;
   if (clamped) w = early;
-  return { wake: w, first, ready: toMin(first.start), bf, meal, clamped };
+  return { wake: w, first, ready: w + prep + meal, bf, meal, clamped, bySet };
 }
 const busyOn = d => eventsOn(d).map(e => [toMin(e.start), toMin(e.end)]).filter(([a,b]) => b > a);
 function freeGaps(d, buffer = 10, extra = []) {
   const st = S.settings, wi = wakeInfo(d);
-  let start = Math.max(toMin(st.dayStart), wi.first ? wi.wake + (+st.prep||0) + wi.meal : wi.ready);
+  let start = Math.max(toMin(st.dayStart), wi.ready);
   if (d === today()) { const n = new Date(); start = Math.max(start, Math.ceil((n.getHours()*60 + n.getMinutes())/10)*10); }
-  const end = toMin(st.dayEnd);
+  let end = toMin(st.dayEnd);
+  if (!(end > toMin(st.dayStart))) end = 24 * 60 - 1; // 끝을 00:00(자정)으로 둔 경우
   const travel = wi.first ? [[toMin(wi.first.start) - (+st.travel||0), toMin(wi.first.start)]] : [];
   const busy = [...busyOn(d), ...travel, ...extra].map(([a,b]) => [a - buffer, b + buffer]).sort((a,b) => a[0]-b[0]);
   const gaps = []; let cur = start;
@@ -760,12 +985,14 @@ function freeGaps(d, buffer = 10, extra = []) {
 // 할 일 순서: 마감 지난 일 → 중요도 → 마감 → 긴 일
 const overdue = t => !!t.due && t.due < today();
 const sortTasks = arr => arr.sort((a,b) => (overdue(b) - overdue(a)) || a.priority - b.priority || (a.due || "9999").localeCompare(b.due || "9999") || b.minutes - a.minutes);
-const openTasksFor = () => sortTasks(S.tasks.filter(t => !t.done && !t.archivedAt));
+// 메모로만 둔 할 일은 시간표에 넣지 않음
+const openTasksFor = () => sortTasks(S.tasks.filter(t => !t.done && !t.archivedAt && !t.memoOnly));
 // 오래 밀린 할 일: 미뤄진 날이 기준 이상이거나, 마감이 기준일 넘게 지남
 const isStale = t => {
   const n = +S.settings.staleDays || 3;
   const lateDays = t.due ? Math.round((new Date(today() + "T00:00") - new Date(t.due + "T00:00")) / 864e5) : 0;
-  return !t.done && !t.archivedAt && ((t.carry || 0) >= n || lateDays >= n);
+  // 중요도 높음은 정리하지 않음 (마감이 지나면 가장 먼저 배치)
+  return !t.done && !t.archivedAt && !t.memoOnly && t.priority !== 1 && ((t.carry || 0) >= n || lateDays >= n);
 };
 function cleanupStale() {
   if (!S.settings.cleanupStale) return;
@@ -844,6 +1071,33 @@ async function placeTasks(d, tasks, keep) {
   }
 }
 
+/* 시간 안에 못 끝낸 할 일: 중요도별 처리 */
+const CARRY_OPTS = [["now","오늘 빈 시간에 바로"],["last","오늘 일정 맨 뒤로"],["next","다음 날로 미루기"],["drop","정리하기 (자동 배치에서 빼기)"]];
+const carryRule = t => (S.settings.carry || {})[t.priority] || { 1: "now", 2: "last", 3: "next" }[t.priority] || "now";
+const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
+// 오늘 칸이 모두 지났는데(10분 여유) 체크 안 된 할 일
+function missedToday() {
+  const p = S.plans[today()]; if (!p) return [];
+  const m = nowMin(), by = new Map();
+  for (const b of p.blocks || []) {
+    const t = S.tasks.find(x => x.id === b.taskId);
+    if (!t || t.done || t.archivedAt || t.memoOnly || t.stayOn === today()) continue; // 되돌리기 한 날은 그대로 둠
+    by.set(t.id, (by.get(t.id) ?? true) && toMin(b.end) + 10 <= m);
+  }
+  return [...by].filter(([, all]) => all).map(([id]) => id);
+}
+// 오늘 일정의 맨 뒤: 가장 늦은 빈 시간대의 시작(마지막 일정 바로 뒤)에 넣음
+function placeLast(d, tasks, keep) {
+  const gaps = freeGaps(d, 10, keep.map(b => [toMin(b.start), toMin(b.end)])).map(g => g.slice()), blocks = [];
+  for (const t of tasks) {
+    for (let i = gaps.length - 1; i >= 0; i--) {
+      const [a, z] = gaps[i];
+      if (z - a >= t.minutes) { blocks.push({ taskId: t.id, start: fromMin(a), end: fromMin(a + t.minutes) }); gaps[i][0] = a + t.minutes + 10; break; }
+    }
+  }
+  return { blocks, by: "자동", tip: "" };
+}
+
 /* 자동 배치: 체크 안 된 할 일을 오늘(자리가 없으면 내일) 빈 시간에 넣음 */
 let autoBusy = false, autoAgain = false;
 async function autoPlan() {
@@ -851,37 +1105,66 @@ async function autoPlan() {
   cleanupStale();
   if (!S.settings.autoPlan) return;
   if (autoBusy) { autoAgain = true; return; }
-  const t = today();
+  const t = today(), t1 = addDays(t, 1), snap = JSON.stringify(S);
+  // 오늘 시간이 지난 할 일 칸을 빼고 다시 배치 대상으로
+  const missed = new Set(missedToday());
+  if (missed.size) { S.plans[t].blocks = S.plans[t].blocks.filter(b => !missed.has(b.taskId)); missed.forEach(dropFuture); }
   const planned = plannedFrom(t);
   let pending = openTasksFor().filter(x => !planned.has(x.id));
-  if (!pending.length) return;
-  autoBusy = true; renderAiCard();
-  const carriedSet = pending.filter(x => wasPlannedBefore(x.id, t));
-  const carried = carriedSet.length;
-  carriedSet.forEach(x => { if (x.carriedOn !== t) { x.carry = (x.carry || 0) + 1; x.carriedOn = t; } });
-  const placedAt = []; let by = "자동";
-  try {
-    for (const d of [t, addDays(t, 1)]) {
-      if (!pending.length) break;
-      const old = S.plans[d];
-      const keep = (old?.blocks || []).filter(b => S.tasks.some(x => x.id === b.taskId));
-      const res = await placeTasks(d, pending, keep);
-      if (!auth) return;
-      if (!res.blocks.length) continue;
-      if (res.by === "AI") by = "AI";
-      S.plans[d] = { blocks: [...keep, ...res.blocks].sort((a,b) => toMin(a.start) - toMin(b.start)), unscheduled: [], tip: res.tip || old?.tip || "", by: res.by, at: Date.now() };
-      const ids = new Set(res.blocks.map(b => b.taskId));
-      placedAt.push([d, ids.size]);
-      pending = pending.filter(x => !ids.has(x.id));
+  const isCarried = x => missed.has(x.id) || wasPlannedBefore(x.id, t);
+  const carriedIds = new Set(pending.filter(isCarried).map(x => x.id));
+  pending.filter(isCarried).forEach(x => { if (x.carriedOn !== t) { x.carry = (x.carry || 0) + 1; x.carriedOn = t; } });
+  // 중요도별 규칙 (처음 넣는 할 일은 그냥 오늘부터)
+  const rule = x => carriedIds.has(x.id) ? carryRule(x) : "now";
+  const dropped = pending.filter(x => rule(x) === "drop");
+  dropped.forEach(x => { x.archivedAt = Date.now(); });
+  pending = pending.filter(x => rule(x) !== "drop");
+  const report = (placed, left) => {
+    const moved = placed.filter(([, x]) => carriedIds.has(x.id)), fresh = placed.filter(([, x]) => !carriedIds.has(x.id));
+    const parts = [];
+    if (moved.length === 1) {
+      const [d, x, mode] = moved[0], b = S.plans[d].blocks.find(y => y.taskId === x.id);
+      parts.push(`못 끝낸 ‘${x.title}’${eul(x.title)} ${mode === "last" && d === t ? "오늘 일정 맨 뒤" : relDay(d) || shortDate(d)} ${b.start}로 옮겼어요`);
+    } else if (moved.length) parts.push(`못 끝낸 할 일 ${moved.length}개를 중요도에 맞춰 옮겼어요`);
+    if (dropped.length) parts.push(`${dropped.length}개는 정리했어요`);
+    if (fresh.length) {
+      const per = {}; fresh.forEach(([d, x]) => (per[d] ||= new Set()).add(x.id));
+      parts.push(`${by === "AI" ? "AI가 " : ""}할 일을 ${Object.entries(per).map(([d, ids]) => `${relDay(d)} ${ids.size}개`).join(", ")} 빈 시간에 넣었어요`);
     }
+    if (!parts.length) { if (left.length) toast(`할 일 ${left.length}개는 오늘·내일 빈 시간이 부족해 남겨 뒀어요`); return; }
+    const msg = parts.join(" · ");
+    if (moved.length || dropped.length) toast(msg, { label: "되돌리기", run: () => { S = normalize(JSON.parse(snap)); S.tasks.filter(x => missed.has(x.id)).forEach(x => x.stayOn = t); save(); render(); } });
+    else toast(msg, { label: "보기", run: () => { view = placed[0][0]; go("today"); } });
+  };
+  let by = "자동";
+  if (!pending.length) { if (missed.size || dropped.length) { save(); render(); report([], []); } return; }
+  autoBusy = true; renderAiCard();
+  const placed = [];
+  const placeOn = async (d, tasks, mode) => {
+    if (!tasks.length) return tasks;
+    const old = S.plans[d];
+    const keep = (old?.blocks || []).filter(b => S.tasks.some(x => x.id === b.taskId));
+    const res = mode === "last" ? placeLast(d, tasks, keep) : await placeTasks(d, tasks, keep);
+    if (!auth) throw new Error("logout");
+    if (!res.blocks.length) return tasks;
+    if (res.by === "AI") by = "AI";
+    S.plans[d] = { blocks: [...keep, ...res.blocks].sort((a,b) => toMin(a.start) - toMin(b.start)), unscheduled: [], tip: res.tip || old?.tip || "", by: res.by === "AI" ? "AI" : old?.by || res.by, at: Date.now() };
+    const ids = new Set(res.blocks.map(b => b.taskId));
+    tasks.forEach(x => { if (ids.has(x.id)) placed.push([d, x, mode]); });
+    return tasks.filter(x => !ids.has(x.id));
+  };
+  try {
+    const lastG = pending.filter(x => rule(x) === "last");
+    const nextG = pending.filter(x => rule(x) === "next" && missed.has(x.id)); // 오늘 놓친 일만 내일로 (어제 놓친 일은 이미 ‘다음 날’인 오늘)
+    const normal = pending.filter(x => !lastG.includes(x) && !nextG.includes(x));
+    const restA = await placeOn(t, normal, "ai");
+    const restB = await placeOn(t, lastG, "last");
+    pending = await placeOn(t1, [...restA, ...restB, ...nextG], "ai");
     if (S.plans[t]) S.plans[t].unscheduled = pending.map(x => x.id);
     save(); render();
-    if (placedAt.length) {
-      const where = placedAt.map(([d, n]) => `${relDay(d)} ${n}개`).join(", ");
-      const lead = carried ? `못 끝낸 일 ${carried}개를 포함해 ` : "";
-      toast(`${by === "AI" ? "AI가 " : ""}${lead}할 일을 ${where} 빈 시간에 넣었어요`, { label: "보기", run: () => { view = placedAt[0][0]; go("today"); } });
-    } else if (pending.length) toast(`할 일 ${pending.length}개는 오늘·내일 빈 시간이 부족해 남겨 뒀어요`);
-  } finally {
+    report(placed, pending);
+  } catch (e) { if (e?.message !== "logout") throw e; }
+  finally {
     autoBusy = false; renderAiCard();
     if (autoAgain) { autoAgain = false; autoPlan(); }
   }
@@ -1004,7 +1287,14 @@ function computeReminders() {
     const shown = items.slice(0, 6).map(x => `${x.s} ${x.t}`);
     if (items.length > 6) shown.push(`외 ${items.length - 6}개`);
     const head = `${wi.bf ? "아침 먹는 날" : "아침 건너뛰는 날"} · 오늘 ${items.length ? items.length + "개" : "일정 없음"}`;
-    add(`w-${d}-${at}`, at, `좋은 아침이에요 · ${fromMin(wi.wake)} 기상`, [head, ...shown].join("\n"));
+    add(`w-${d}-${at}`, at, `아침 브리핑 · ${fromMin(wi.wake)} 기상`, [head, ...shown].join("\n"));
+  }
+  // 마감까지 못 끝낸 할 일: 마감날 밤 9시, 다음 날 아침 9시 (그 전에 체크하면 앱이 목록에서 빼서 안 보냄)
+  if (S.settings.dueNotify !== false) for (const t of S.tasks) {
+    if (t.done || t.archivedAt || !t.due) continue;
+    const a1 = ts(t.due, "21:00"), a2 = ts(addDays(t.due, 1), "09:00");
+    add(`d-${t.id}-${a1}`, a1, `오늘 마감 · ${t.title}`, `아직 완료 체크가 안 됐어요 · 중요도 ${PRI_LABEL[t.priority]} · ${dur(t.minutes)}`);
+    add(`d-${t.id}-${a2}`, a2, `마감 지남 · ${t.title}`, t.priority === 1 ? "중요한 일이라 오늘 가장 먼저 넣었어요." : "오늘 빈 시간에 다시 넣었어요. 필요 없으면 할 일 탭에서 지워 주세요.");
   }
   return out.sort((a, b) => a.at - b.at).slice(0, 80);
 }
@@ -1054,17 +1344,18 @@ const PUSH_FAIL = {
 function renderNotify() {
   const on = !!S.settings.notify;
   $("notifySwitch").setAttribute("aria-checked", String(on));
-  $("notifyOpts").hidden = !on; $("testPush").hidden = !on;
+  $("notifyOpts").hidden = !on; $("testPush").hidden = !on; $("dueRow").hidden = !on;
+  $("dueSwitch").setAttribute("aria-checked", String(S.settings.dueNotify !== false));
   setRemindSel("sEvRemind", S.settings.eventRemind); setRemindSel("sTkRemind", S.settings.taskRemind);
   $("wakeSwitch").setAttribute("aria-checked", String(on && !!S.settings.wakeNotify));
   const perm = pushSupported() ? Notification.permission : "unsupported";
   let help = "", needDevice = false;
-  if (!on) help = "켜면 일정·할 일 시작 전과 매일 기상 시간에 휴대폰으로 알림이 와요. 앱을 닫아 둬도 와요.";
+  if (!on) help = "켜면 일정·할 일 시작 전, 마감을 못 지킨 할 일, 아침 브리핑을 휴대폰 알림으로 보내요. 앱을 닫아 둬도 와요.";
   else if (perm === "granted") help = deviceSubscribed ? "이 기기로 알림을 보내요. 앞으로 6일 치를 미리 예약해 두니, 일주일에 한 번은 앱을 열어 주세요." : "이 기기를 알림 받을 기기로 등록하는 중이에요…";
   else { help = (PUSH_FAIL[perm] || PUSH_FAIL.error)(); needDevice = perm === "default"; }
   $("pushHelp").textContent = help;
   $("deviceOn").hidden = !needDevice;
-  $("wakeNote").textContent = !on ? "설정 → 모든 알림을 먼저 켜 주세요." : S.settings.wakeNotify ? "매일 계산된 기상 시간에 휴대폰 알림이 와요. 앱을 닫아 둬도 와요." : "꺼져 있어요.";
+  $("wakeNote").textContent = !on ? "설정 → 모든 알림을 먼저 켜 주세요." : S.settings.wakeNotify ? "기상 시간에 오늘 일정을 잠금 화면 알림으로 보여 줘요. 소리로 깨우는 건 위 아이폰 알람이에요." : "꺼져 있어요.";
 }
 async function turnOnNotify() {
   const r = await subscribeDevice(true);
@@ -1081,8 +1372,10 @@ $("deviceOn").onclick = () => turnOnNotify();
 $("wakeSwitch").onclick = async () => {
   if (!S.settings.notify) { S.settings.wakeNotify = true; if (!(await turnOnNotify())) return; }
   else { S.settings.wakeNotify = !S.settings.wakeNotify; save(); render(); syncReminders(); }
-  toast(S.settings.wakeNotify ? "매일 기상 시간에 알림을 보내 드릴게요" : "기상 알림을 껐어요");
+  toast(S.settings.wakeNotify ? "기상 시간에 아침 브리핑을 보내 드릴게요" : "아침 브리핑을 껐어요");
 };
+$("dueSwitch").onclick = () => { S.settings.dueNotify = S.settings.dueNotify === false; save(); render(); syncReminders();
+  toast(S.settings.dueNotify ? "마감을 못 지킨 할 일을 알려 드릴게요" : "마감 알림을 껐어요"); };
 $("sEvRemind").onchange = () => { S.settings.eventRemind = readRemind("sEvRemind"); save(); render(); };
 $("sTkRemind").onchange = () => { S.settings.taskRemind = readRemind("sTkRemind"); save(); render(); };
 $("testPush").onclick = async () => {
@@ -1090,28 +1383,6 @@ $("testPush").onclick = async () => {
   try { const r = await api("api/push", { method: "POST", body: { action: "test" } }); toast(r.devices ? `기기 ${r.devices}대로 테스트 알림을 보냈어요` : "알림 받을 기기가 아직 없어요"); }
   catch (e) { toast(e.code === "too_many" ? "테스트는 한 시간에 10번까지예요" : "보내지 못했어요"); }
 };
-
-/* ---------- 알람 ---------- */
-let audioCtx = null, armed = null, ringTimer = null, beepTimer = null;
-function beep() {
-  if (!audioCtx) return;
-  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-  o.type = "triangle"; o.frequency.value = 880;
-  g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.3, audioCtx.currentTime + 0.02);
-  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
-  o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.55);
-}
-function checkAlarm() {
-  if (!armed) return;
-  const n = new Date(), nowM = n.getHours()*60 + n.getMinutes();
-  if (ds(n) === armed.date && nowM >= armed.min && nowM < armed.min + 30) {
-    $("ringBox").hidden = false; $("ringText").textContent = `${fromMin(armed.min)} · 일어날 시간이에요`;
-    if (tab !== "alarm") go("alarm");
-    if (!beepTimer) { beep(); beepTimer = setInterval(beep, 1200); }
-  }
-}
-function stopRing() { clearInterval(beepTimer); beepTimer = null; $("ringBox").hidden = true; armed = null; clearInterval(ringTimer); renderAlarm(); }
 
 /* ---------- 버튼으로 고르기 (중요도·걸리는 시간) ---------- */
 function syncPicks() {
@@ -1127,7 +1398,47 @@ function syncPicks() {
 document.querySelectorAll(".pick[data-for]").forEach(g => g.addEventListener("click", e => {
   const b = e.target.closest("button[data-v]"); if (!b) return;
   $(g.dataset.for).value = b.dataset.v; syncPicks();
+  const pre = Object.keys(LOOK_PRI).find(k => LOOK_PRI[k] === g.dataset.for); if (pre) syncLook(pre);
+  if (g.dataset.for === "tkPlan" || g.dataset.for === "tePlan") syncPlan(g.dataset.for.slice(0, 2));
 }));
+
+/* ---------- 색·아이콘 고르기 (추가·수정 화면 공통) ---------- */
+const LOOK_KIND = { ev: "event", sh: "event", tk: "task", te: "task" };
+const LOOK_TITLE = { ev: "evTitle", sh: "shTitle", tk: "tkTitle", te: "teTitle" };
+const LOOK_PRI = { ev: "evPri", sh: "shPri", tk: "tkPri", te: "tePri" };
+const lookState = {};
+function buildLook(pre) {
+  const box = $(pre + "Look");
+  box.innerHTML = `<div class="pv" id="${pre}Pv" aria-hidden="true"></div>
+    <div class="field"><span class="flabel">색</span><div class="swatches" role="group" aria-label="색">
+      <button type="button" class="auto" data-c="">자동</button>${COLORS.map(([k, l]) => `<button type="button" class="c-${k}" data-c="${k}" aria-label="${l}"></button>`).join("")}</div></div>
+    <details class="iconbox"><summary><span class="flabel">아이콘</span><span id="${pre}IcNow" style="display:flex;align-items:center;gap:8px"></span></summary>
+      <div class="icons" role="group" aria-label="아이콘"><button type="button" class="auto" data-i="">자동</button>${ICON_KEYS.map(k => `<button type="button" data-i="${k}" aria-label="${ICON_LABEL[k]}" title="${ICON_LABEL[k]}">${svgIcon(k)}</button>`).join("")}</div></details>`;
+  box.addEventListener("click", e => {
+    const c = e.target.closest("[data-c]"), i = e.target.closest("[data-i]");
+    if (c) { lookState[pre].color = c.dataset.c; syncLook(pre); }
+    if (i) { lookState[pre].icon = i.dataset.i; syncLook(pre); }
+  });
+  $(LOOK_TITLE[pre]).addEventListener("input", () => syncLook(pre));
+}
+function setLook(pre, color, icon) { lookState[pre] = { color: color || "", icon: icon || "" }; syncLook(pre); }
+function syncLook(pre) {
+  const st = lookState[pre] || (lookState[pre] = { color: "", icon: "" }), kind = LOOK_KIND[pre];
+  const x = { title: $(LOOK_TITLE[pre]).value.trim(), priority: +$(LOOK_PRI[pre]).value || 2, color: st.color || undefined, icon: st.icon || undefined };
+  const lk = look(x, kind), box = $(pre + "Look");
+  box.querySelectorAll("[data-c]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === st.color)));
+  box.querySelectorAll("[data-i]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.i === st.icon)));
+  box.querySelector(".icons").className = `icons tint c-${lk.color}`;
+  $(pre + "IcNow").innerHTML = `<span class="ic sm tint c-${lk.color}">${svgIcon(lk.icon)}</span><span class="hint">${st.icon ? esc(ICON_LABEL[st.icon]) : "자동 · 제목에 맞춰 골라요"}</span>`;
+  $(pre + "Pv").innerHTML = `<div class="item tint c-${lk.color}"><span class="ic">${svgIcon(lk.icon)}</span><span class="tbody"><span class="title">${esc(x.title || (kind === "task" ? "할 일 이름" : "일정 이름"))}</span><span class="meta"><span class="tag">${esc(tagText(x, kind, lk))}</span><span>${st.color ? "직접 고른 색" : S.settings.colorBy === "priority" ? "중요도에 맞춘 색" : "종류에 맞춘 색"}</span></span></span><span></span></div>`;
+}
+function syncPlan(pre) {
+  const due = $(pre + "Due").value;
+  $(pre + "PlanBox").hidden = !!due;
+  $(pre + "PlanHint").textContent = $(pre + "Plan").value === "memo" ? "시간표에 넣지 않고, 할 일 탭 ‘메모’에만 남겨요. 체크해서 끝낼 수 있어요." : "AI가 오늘·내일 빈 시간에 넣어요.";
+}
+["ev", "sh", "tk", "te"].forEach(buildLook);
+["tk", "te"].forEach(pre => $(pre + "Due").addEventListener("input", () => syncPlan(pre)));
 
 /* ---------- 화면 전환 / 시트 ---------- */
 function go(name) {
@@ -1155,7 +1466,8 @@ function openAdd(pane, date) {
   setPane(pane || (tab === "tasks" ? "task" : "quick"));
   $("evDate").value = date || view;
   setRemindSel("evRemind", S.settings.eventRemind); setRemindSel("tkRemind", S.settings.taskRemind);
-  $("tkMin").value = "60"; $("tkPri").value = "2"; syncPicks();
+  $("tkMin").value = "60"; $("tkPri").value = "2"; $("evPri").value = "2"; $("tkPlan").value = "ai"; syncPicks();
+  setLook("ev"); setLook("tk"); syncPlan("tk");
   resetRepeat();
   openSheet("addSheet");
   const first = document.querySelector(`#addSheet [data-panel="${pane || (tab === "tasks" ? "task" : "quick")}"] input`);
@@ -1313,20 +1625,20 @@ $("todayBtn").onclick = () => { view = today(); renderWeek({ toToday: true }); r
 function renderAlarm() {
   const wi = wakeInfo(view), st = S.settings;
   $("stripWake").textContent = fromMin(wi.wake);
-  $("stripNote").textContent = wi.first ? `${wi.first.start} ${wi.first.title} · ${wi.bf ? "아침 먹음" : "아침 건너뜀"}` : `일정 없는 날 · ${wi.bf ? "아침 먹음" : "아침 건너뜀"}`;
+  $("stripNote").textContent = `${wi.first ? `첫 일정 ${wi.first.start} ${wi.first.title}` : "일정 없는 날"} · ${wi.bf ? "아침 먹음" : "아침 건너뜀"}`;
   $("alarmDay").textContent = dayLabel(view);
   $("wakeTime").textContent = fromMin(wi.wake);
   $("bfSwitch").setAttribute("aria-checked", String(wi.bf));
-  $("bfNote").textContent = wi.bf ? `아침 ${+st.meal}분을 넣어 기상 시간을 당겼어요` : `아침을 건너뛰고 ${+st.meal}분 더 자요`;
+  $("bfNote").textContent = wi.bySet ? (wi.bf ? `정한 기상 시간에 일어나도 아침 ${+st.meal}분을 먹을 여유가 있어요` : "아침을 건너뛰어요") : wi.bf ? `아침 ${+st.meal}분을 넣어 기상 시간을 당겼어요` : `아침을 건너뛰고 ${+st.meal}분 더 자요`;
   const c = $("wakeCalc");
-  if (wi.first) {
+  if (wi.first && wi.bySet) {
+    c.innerHTML = `<span>정한 기상 시간 <b>${esc(st.free)}</b></span><span>· 첫 일정 <b>${esc(wi.first.start)}</b>까지 여유 있어요</span>`;
+  } else if (wi.first) {
     c.innerHTML = `<span>첫 일정 <b>${esc(wi.first.start)}</b></span><span>−</span><span>이동 <b>${+st.travel}</b></span><span>−</span><span>준비 <b>${+st.prep}</b></span>` +
       (wi.bf ? `<span>−</span><span>아침 <b>${+st.meal}</b></span>` : "") +
+      `<span style="flex-basis:100%">첫 일정이 일러서 정한 기상 시간(${esc(st.free)})보다 일찍 깨워요</span>` +
       (wi.clamped ? `<span style="color:var(--danger);flex-basis:100%">가장 이른 기상(${esc(st.earliest)})에 맞췄어요</span>` : "");
-  } else c.innerHTML = `<span>이날은 고정 일정이 없어서 여유 있게 깨워요</span>`;
-  const isArmed = armed && armed.date === view && armed.min === wi.wake;
-  $("armBtn").textContent = isArmed ? "소리 알람 켜짐 · 눌러서 끄기" : "앱을 켜 둔 채 소리로 깨우기";
-  $("armHint").textContent = isArmed ? "이 화면을 켜 둔 동안 소리가 나요." : (S.settings.notify && S.settings.wakeNotify ? "앱을 닫아 둬도 아래 기상 알림이 휴대폰으로 와요." : "앱을 닫아 둬도 깨우려면 아래 매일 기상 알림을 켜 주세요.");
+  } else c.innerHTML = `<span>일정이 없는 날이라 정한 기상 시간에 깨워요</span>`;
 }
 
 function dday(due) {
@@ -1336,17 +1648,17 @@ function dday(due) {
 const shortDate = d => { const dt = new Date(d + "T00:00"); return `${dt.getMonth()+1}/${dt.getDate()} (${WD[dt.getDay()]})`; };
 function taskItem(t, when) {
   const PL = {1:"높음",2:"보통",3:"낮음"};
-  const late = !t.done && overdue(t);
-  return `<li class="${t.done ? "done" : ""}">
+  const late = !t.done && overdue(t), lk = look(t, "task");
+  return `<li class="tint c-${lk.color} ${t.done ? "done" : ""}">
     <label class="check"><input type="checkbox" data-done="${esc(t.id)}" ${t.done ? "checked" : ""} aria-label="${t.done ? "완료 취소" : "완료"}"></label>
+    <span class="ic sm">${svgIcon(lk.icon)}</span>
     <button class="open" data-task="${esc(t.id)}"><span class="tt">${esc(t.title)}</span>${t.memo ? `<span class="memo">${esc(t.memo)}</span>` : ""}
-      <span class="tm">${when ? `<span class="when">${esc(when)}</span>` : ""}<span class="pri"><i class="pd p${t.priority}"></i>${PL[t.priority]}</span><span>${dur(t.minutes)}</span>${t.due && !t.done ? `<span ${late ? 'class="unsched"' : ""}>${dday(t.due)}</span>` : ""}</span></button>
-    <span></span></li>`;
+      <span class="tm">${when ? `<span class="when">${esc(when)}</span>` : ""}<span class="pri"><i class="pd p${t.priority}"></i>${PL[t.priority]}</span>${t.memoOnly ? "" : `<span>${dur(t.minutes)}</span>`}${t.due && !t.done ? `<span ${late ? 'class="unsched"' : ""}>${dday(t.due)}</span>` : ""}</span></button></li>`;
 }
 function renderTasks() {
   const t0 = today(), t1 = addDays(t0, 1);
-  const open = S.tasks.filter(t => !t.done && !t.archivedAt), done = S.tasks.filter(t => t.done), archived = S.tasks.filter(t => !t.done && t.archivedAt);
-  $("cntOpen").textContent = open.length || ""; $("cntDone").textContent = done.length || "";
+  const allOpen = S.tasks.filter(t => !t.done && !t.archivedAt), open = allOpen.filter(t => !t.memoOnly), memos = allOpen.filter(t => t.memoOnly), done = S.tasks.filter(t => t.done), archived = S.tasks.filter(t => !t.done && t.archivedAt);
+  $("cntOpen").textContent = allOpen.length || ""; $("cntDone").textContent = done.length || "";
   $("fOpen").setAttribute("aria-pressed", String(taskFilter === "open"));
   $("fDone").setAttribute("aria-pressed", String(taskFilter === "done"));
   $("quickTask").hidden = $("qtHint").hidden = taskFilter !== "open";
@@ -1358,7 +1670,8 @@ function renderTasks() {
       <p class="hint">${+S.settings.staleDays || 3}일 넘게 밀려서 자동 배치에서 뺐어요. 다시 넣거나 지울 수 있어요.</p>
       <ul class="tasks">${archived.map(t => `<li><span></span><div class="open" style="cursor:default"><span class="tt">${esc(t.title)}</span><span class="tm">${t.carry ? `<span>${t.carry}번 미뤄짐</span>` : ""}${t.due ? `<span class="unsched">${dday(t.due)}</span>` : ""}<span>${dur(t.minutes)}</span></span></div>
         <span class="arch-act"><button class="btn-sm" data-restore="${esc(t.id)}">다시 넣기</button><button class="btn-sm btn-ghost btn-danger" data-purge="${esc(t.id)}">삭제</button></span></li>`).join("")}</ul></details>` : "";
-    if (!open.length) { box.innerHTML = `<div class="empty"><strong>남은 할 일이 없어요</strong><span>위 칸에 할 일을 적으면 AI가 빈 시간에 넣어 줘요.</span></div>` + archHtml; return; }
+    const memoHtml = group("메모 · 시간 안 정함", "마감 없이 적어 둔 할 일이에요. 눌러서 ‘AI가 빈 시간에 넣기’로 바꾸면 시간표에 들어가요.", memos.map(t => taskItem(t, "")));
+    if (!open.length) { box.innerHTML = (memos.length ? "" : `<div class="empty"><strong>남은 할 일이 없어요</strong><span>위 칸에 할 일을 적으면 AI가 빈 시간에 넣어 줘요.</span></div>`) + memoHtml + archHtml; return; }
     const g = { late: [], today: [], tomorrow: [], later: [], none: [] };
     for (const t of sortTasks(open.slice())) {
       const ns = nextSlot(t.id);
@@ -1373,7 +1686,7 @@ function renderTasks() {
       group("오늘", "", byTime(g.today)) +
       group("내일", "", byTime(g.tomorrow)) +
       group("이후", "", byTime(g.later)) +
-      group("아직 시간 안 정해짐", noneNote, g.none.map(x => x.html)) + archHtml;
+      group("아직 시간 안 정해짐", noneNote, g.none.map(x => x.html)) + memoHtml + archHtml;
   } else {
     if (!done.length) { box.innerHTML = `<div class="empty"><strong>아직 끝낸 일이 없어요</strong><span>할 일을 체크하면 끝낸 날짜별로 여기에 모여요.</span></div>`; return; }
     const groups = new Map();
@@ -1408,21 +1721,28 @@ function renderTimeline() {
     for (const r of rows) {
       if (lastEnd != null && r.kind !== "wake" && r.s - lastEnd >= 30) html += `<div class="slot"><div></div><div class="gap">빈 시간 ${dur(r.s - lastEnd)}</div></div>`;
       if (r.kind === "wake") {
-        html += `<div class="slot"><div class="t">${fromMin(r.s)}</div><button class="item k-wake" data-goalarm><span class="title">기상</span><span class="meta">${wi.bf ? `아침 먹고 출발 (${+S.settings.meal}분)` : "아침 건너뜀"} · 준비 ${+S.settings.prep}분</span></button></div>`;
-        lastEnd = wi.first ? toMin(wi.first.start) : wi.ready; continue;
+        html += `<div class="slot"><div class="t">${fromMin(r.s)}</div><button class="item tint c-purple" data-goalarm>
+          <span class="ic">${svgIcon("bed")}</span>
+          <span class="tbody"><span class="title">기상</span><span class="meta">${wi.bf ? `아침 먹고 출발 (${+S.settings.meal}분)` : "아침 건너뜀"} · 준비 ${+S.settings.prep}분</span></span>
+          <span class="flag">루틴</span></button></div>`;
+        lastEnd = wi.ready; continue;
       }
       if (r.kind === "task") {
-        const bad = conflictSet.has(r.t.id + r.b.start);
-        html += `<div class="slot"><div class="t">${fromMin(r.s)}</div><div class="item k-task tblock ${r.t.done ? "k-done" : ""}">
-          <button class="tcheck" data-check="${esc(r.t.id)}" aria-pressed="${!!r.t.done}" aria-label="${r.t.done ? "완료 취소" : "완료"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        const bad = conflictSet.has(r.t.id + r.b.start), lk = look(r.t, "task");
+        html += `<div class="slot"><div class="t">${fromMin(r.s)}</div><div class="item tint c-${lk.color} ${r.t.done ? "k-done" : ""}">
+          <span class="ic">${svgIcon(lk.icon)}</span>
           <button class="tbody" data-task="${esc(r.t.id)}">
-          <span class="title">${esc(r.t.title)}</span>${r.t.memo ? `<span class="memo">${esc(r.t.memo)}</span>` : ""}
-          <span class="meta"><span class="tr">${fromMin(r.s)}–${fromMin(r.e)}</span><span class="pri"><i class="pd p${r.t.priority}"></i>${PRI_LABEL[r.t.priority]}</span>${r.t.due && !r.t.done ? `<span class="${overdue(r.t) ? "unsched" : "due"}">${dday(r.t.due)}</span>` : ""}${S.settings.notify && !r.t.done && effRemind(r.t, "tk") != null ? bellTag(effRemind(r.t, "tk")) : ""}${bad ? '<span class="chip c-conflict">일정과 겹침</span>' : ""}</span></button></div></div>`;
+          <span class="title">${esc(r.t.title)}</span>
+          <span class="meta"><span class="tag">${esc(tagText(r.t, "task", lk))}</span><span class="tr">${fromMin(r.s)}–${fromMin(r.e)}</span>${r.t.due && !r.t.done ? `<span class="${overdue(r.t) ? "unsched" : "due"}">${dday(r.t.due)}</span>` : ""}${S.settings.notify && !r.t.done && effRemind(r.t, "tk") != null ? bellTag(effRemind(r.t, "tk")) : ""}${bad ? '<span class="chip c-conflict">일정과 겹침</span>' : ""}</span>${r.t.memo ? `<span class="memo">${esc(r.t.memo)}</span>` : ""}</button>
+          <button class="tcheck" data-check="${esc(r.t.id)}" aria-pressed="${!!r.t.done}" aria-label="${r.t.done ? "완료 취소" : "완료"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div>`;
       } else {
-        const e = r.ev, sud = e.kind === "sudden";
-        html += `<div class="slot"><div class="t">${esc(e.start)}</div><button class="item ${sud ? "k-sudden" : "k-fixed"}" data-edit="${esc(e.id)}">
-          <span class="title">${esc(e.title)}</span>${e.memo ? `<span class="memo">${esc(e.memo)}</span>` : ""}
-          <span class="meta"><span class="tr">${esc(e.start)}–${esc(e.end)}</span>${sud ? '<span class="chip c-sudden">급한 일정</span>' : e.series ? '<span class="chip c-fixed">매주</span>' : ""}${e.changed ? `<span class="chip c-changed">변경됨</span><span>원래 ${esc(e.orig)}</span>` : ""}${S.settings.notify && effRemind(e, "ev") != null ? bellTag(effRemind(e, "ev")) : ""}</span></button></div>`;
+        const e = r.ev, sud = e.kind === "sudden", lk = look(e, "event");
+        html += `<div class="slot"><div class="t">${esc(e.start)}</div><div class="item tint c-${lk.color}">
+          <span class="ic">${svgIcon(lk.icon)}</span>
+          <button class="tbody" data-edit="${esc(e.id)}">
+          <span class="title">${esc(e.title)}</span>
+          <span class="meta"><span class="tag">${esc(tagText(e, "event", lk))}</span><span class="tr">${esc(e.start)}–${esc(e.end)}</span>${sud ? '<span class="chip c-sudden">급한 일정</span>' : e.series ? '<span class="chip c-bell">매주</span>' : ""}${e.changed ? `<span class="chip c-changed">변경됨</span><span>원래 ${esc(e.orig)}</span>` : ""}${S.settings.notify && effRemind(e, "ev") != null ? bellTag(effRemind(e, "ev")) : ""}</span>${e.memo ? `<span class="memo">${esc(e.memo)}</span>` : ""}</button>
+          <span></span></div></div>`;
       }
       lastEnd = Math.max(lastEnd ?? 0, r.e);
     }
@@ -1472,6 +1792,112 @@ function renderSettings() {
   $("sStaleDays").value = String(st.staleDays || 3); $("staleDaysBox").hidden = !st.cleanupStale;
   $("sPrep").value = st.prep; $("sTravel").value = st.travel; $("sMeal").value = st.meal;
   $("sDayStart").value = st.dayStart; $("sDayEnd").value = st.dayEnd; $("sFree").value = st.free; $("sEarliest").value = st.earliest;
+  renderThemePickers();
+  $("colorBySeg").querySelectorAll("[data-by]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.by === (st.colorBy || "type"))));
+  $("carryRules").querySelectorAll("[data-carry]").forEach(sel => sel.value = carryRule({ priority: +sel.dataset.carry }));
+  renderSiri();
+}
+
+/* ---------- 화면 스타일 ---------- */
+const THEMES = [["basic", "기본", "깔끔한 밝은 화면", "#F5F7FB"], ["pastel", "파스텔", "부드러운 파스텔 톤", "#F8F4FC"], ["dark", "다크", "눈이 편한 어두운 화면", "#10141D"]];
+function applyTheme(th) {
+  const root = document.documentElement;
+  if (th) root.dataset.theme = th; else delete root.dataset.theme;
+  try { th ? localStorage.setItem("2morrow-theme", th) : localStorage.removeItem("2morrow-theme"); } catch {}
+  const bg = (THEMES.find(x => x[0] === th) || [])[3];
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { if (bg) { m.setAttribute("content", bg); m.removeAttribute("media"); } });
+}
+function renderThemePickers() {
+  const cur = S.settings.theme;
+  const html = THEMES.map(([k, l, d]) => `<button type="button" class="theme-opt" data-theme-pick="${k}" aria-pressed="${cur === k}">
+    <span class="theme-pv" data-theme="${k}"><i></i><i class="tint c-pink"></i><i class="tint c-green"></i><i class="tint c-blue"></i></span>
+    <span>${l}<small>${d}</small></span></button>`).join("");
+  $("themePick").innerHTML = html; $("themePick2").innerHTML = html;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-theme-pick]"); if (!b) return;
+  S.settings.theme = b.dataset.themePick; applyTheme(S.settings.theme); save(); renderThemePickers(); render();
+});
+$("themeDone").onclick = () => { if (!S.settings.theme) { S.settings.theme = "basic"; applyTheme("basic"); save(); } closeSheet(); render(); };
+$("colorBySeg").onclick = e => {
+  const b = e.target.closest("[data-by]"); if (!b) return;
+  S.settings.colorBy = b.dataset.by; save(); renderSettings(); render();
+  toast(b.dataset.by === "priority" ? "중요도에 따라 색을 칠해요 (높음 분홍 · 보통 노랑 · 낮음 파랑)" : "일정 종류에 따라 색을 칠해요");
+};
+$("carryRules").innerHTML = [1, 2, 3].map(p => `<label><span class="pri"><i class="pd p${p}"></i>${PRI_LABEL[p]}</span><select data-carry="${p}">${CARRY_OPTS.map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label>`).join("");
+$("carryRules").onchange = e => {
+  const sel = e.target.closest("[data-carry]"); if (!sel) return;
+  S.settings.carry = Object.assign({ 1: "now", 2: "last", 3: "next" }, S.settings.carry, { [sel.dataset.carry]: sel.value });
+  save(); toast(`중요도 ${PRI_LABEL[sel.dataset.carry]}: ${CARRY_OPTS.find(o => o[0] === sel.value)[1]}`);
+};
+
+/* ---------- 시리 · 단축어 ---------- */
+let siriInfo = null; // { hasKey, keyAt }
+const siriKeyLS = () => "2morrow-siri:" + (auth?.username || "");
+const siriBase = () => `${location.origin}${location.pathname.replace(/[^/]*$/, "")}api/siri`;
+function renderSiri() {
+  const box = $("siriKeyBox"); if (!box) return;
+  let key = null; try { key = localStorage.getItem(siriKeyLS()); } catch {}
+  if (siriInfo && !siriInfo.hasKey) key = null;
+  if (!key) {
+    box.innerHTML = siriInfo?.hasKey
+      ? `<p class="hint">다른 기기에서 연결 주소를 만들었어요. 여기서 새로 만들면 예전 주소는 더 이상 안 돼요.</p><button class="btn-sm" id="siriNew">새 연결 주소 만들기</button><button class="btn-sm btn-ghost btn-danger" id="siriOff">연결 끊기</button>`
+      : `<button class="btn-dawn" id="siriNew">연결 주소 만들기</button><p class="hint">나만 쓰는 주소예요. 이 주소를 아는 사람은 내 일정을 듣고 넣을 수 있으니 다른 사람과 나누지 마세요.</p>`;
+  } else {
+    const b = siriBase(), k = encodeURIComponent(key);
+    const urls = [["브리핑 주소 (①)", `${b}?key=${k}&do=brief`], ["추가 주소 (②)", `${b}?key=${k}&do=add`], ["기상 주소 (③)", `${b}?key=${k}&do=wake&day=tomorrow`]];
+    box.innerHTML = urls.map(([l, u]) => `<div class="url"><small>${l}</small><code>${esc(u)}</code><button class="btn-sm" data-copy="${esc(u)}">복사</button></div>`).join("") +
+      `<div class="row"><button class="btn-sm" id="siriTest">브리핑 미리 듣기</button><button class="btn-sm btn-ghost btn-danger" id="siriOff">연결 끊기</button></div><p class="hint" id="siriOut"></p>`;
+  }
+}
+$("siriKeyBox").onclick = async e => {
+  const c = e.target.closest("[data-copy]");
+  if (c) { try { await navigator.clipboard.writeText(c.dataset.copy); toast("주소를 복사했어요. 단축어에 붙여넣어 주세요"); } catch { toast("길게 눌러 직접 복사해 주세요"); } return; }
+  if (e.target.closest("#siriNew")) {
+    try { const r = await api("api/siri", { method: "POST", body: { action: "newkey" } }); try { localStorage.setItem(siriKeyLS(), r.key); } catch {} siriInfo = { hasKey: true, keyAt: Date.now() }; renderSiri(); toast("연결 주소를 만들었어요. 아래 ①②③을 따라 단축어를 만들어 주세요"); }
+    catch { toast("만들지 못했어요. 잠시 뒤 다시 해 주세요"); }
+  }
+  if (e.target.closest("#siriOff")) {
+    try { await api("api/siri", { method: "POST", body: { action: "revoke" } }); try { localStorage.removeItem(siriKeyLS()); } catch {} siriInfo = { hasKey: false }; renderSiri(); toast("연결을 끊었어요. 예전 주소는 이제 안 돼요"); }
+    catch { toast("끊지 못했어요. 잠시 뒤 다시 해 주세요"); }
+  }
+  if (e.target.closest("#siriTest")) {
+    let key = ""; try { key = localStorage.getItem(siriKeyLS()) || ""; } catch {}
+    $("siriOut").textContent = "불러오는 중…";
+    try { const r = await fetch(`api/siri?key=${encodeURIComponent(key)}&do=brief`); $("siriOut").textContent = "시리가 읽어 줄 말: " + await r.text(); }
+    catch { $("siriOut").textContent = "불러오지 못했어요."; }
+  }
+};
+function openSiriGuide(id) {
+  go("settings");
+  requestAnimationFrame(() => { const d = $(id); if (d) { d.open = true; $("siriCard").scrollIntoView({ block: "start", behavior: "smooth" }); } });
+}
+// 시리로 넣은 항목을 앱 데이터로 가져오기 (저장이 끝난 뒤에 서버 임시함에서 지움)
+let inboxBusy = false;
+async function pullInbox() {
+  if (!auth || inboxBusy) return;
+  inboxBusy = true;
+  try {
+    const r = await api("api/siri");
+    siriInfo = { hasKey: r.hasKey, keyAt: r.keyAt };
+    if (tab === "settings") renderSiri();
+    const items = Array.isArray(r.inbox) ? r.inbox : [];
+    if (!items.length) return;
+    let n = 0, tasksAdded = false;
+    for (const x of items) {
+      const id = "v" + x.id;
+      if (x.type === "event" && !S.events.some(e => e.id === id)) {
+        S.events.push({ id, date: x.date, title: x.title, start: x.start, end: x.end, kind: "sudden", memo: "" }); n++;
+        if (S.plans[x.date]) replanIfNeeded(x.date, `시리로 넣은 ‘${x.title}’`);
+      } else if (x.type === "task" && !S.tasks.some(t => t.id === id)) {
+        S.tasks.push({ id, title: x.title, minutes: x.minutes || 60, priority: x.priority || 2, due: x.due || null, done: false, memo: "", createdAt: x.at || Date.now() }); n++; tasksAdded = true;
+      }
+    }
+    save(); render();
+    clearTimeout(syncT); await pushToServer();
+    if (!dirty) await api("api/siri", { method: "POST", body: { action: "ack", ids: items.map(x => x.id) } });
+    if (n) { toast(`시리로 넣은 ${n}개를 가져왔어요`); if (tasksAdded) autoPlan(); }
+  } catch {} finally { inboxBusy = false; }
 }
 function renderNow() {
   const box = $("nowCard");
@@ -1487,7 +1913,16 @@ function renderNow() {
     (next ? `<div><span class="now-label next">다음</span><b>${esc(next.title)}</b><span>${fromMin(next.s)} · ${left(next.s - nowM)}</span></div>` : "");
   box.hidden = false;
 }
-function render() { renderWeek(); renderNow(); renderAlarm(); renderTimeline(); renderTasks(); renderNotify(); }
+function renderLegend() {
+  const el = $("legend");
+  el.hidden = !(auth && tab === "today");
+  if (el.hidden) return;
+  const byPri = S.settings.colorBy === "priority";
+  const items = byPri ? [["pink", "중요도 높음"], ["yellow", "중요도 보통"], ["blue", "중요도 낮음"], ["purple", "기상 · 루틴"]]
+    : Object.values(CATS).map(c => [c.color, c.label]);
+  el.innerHTML = `<h3>색상 예시 <small>(${byPri ? "중요도" : "일정 종류"})</small></h3><ul>${items.map(([c, l]) => `<li><span class="sw tint c-${c}"></span>${esc(l)}</li>`).join("")}</ul><p class="hint">직접 고른 색이 있으면 그 색을 써요. 설정 → 화면에서 기준을 바꿀 수 있어요.</p>`;
+}
+function render() { renderWeek(); renderNow(); renderAlarm(); renderTimeline(); renderTasks(); renderNotify(); renderLegend(); }
 
 /* ---------- 예시 ---------- */
 function loadSample() {
@@ -1514,15 +1949,7 @@ $("aiPlan").onclick = () => aiPlan(view);
 
 $("bfSwitch").onclick = () => { S.breakfast[view] = !hasBreakfast(view); save(); render();
   toast(hasBreakfast(view) ? "아침 먹는 걸로 기상 시간을 당겼어요" : `아침을 건너뛰고 ${+S.settings.meal}분 더 자요`); };
-$("armBtn").onclick = () => {
-  const wi = wakeInfo(view);
-  if (armed && armed.date === view && armed.min === wi.wake) { armed = null; clearInterval(ringTimer); renderAlarm(); toast("알람을 껐어요"); return; }
-  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume?.(); } catch {}
-  armed = { date: view, min: wi.wake };
-  clearInterval(ringTimer); ringTimer = setInterval(checkAlarm, 15000); checkAlarm();
-  renderAlarm(); toast(`${dayLabel(view)} ${fromMin(wi.wake)} 알람을 켰어요`);
-};
-$("ringStop").onclick = stopRing;
+$("goAlarmSetup").onclick = () => openSiriGuide("guideAlarm");
 $("copyAlarm").onclick = async () => {
   const txt = `${dayLabel(view)} 기상 ${fromMin(wakeInfo(view).wake)}`;
   try { await navigator.clipboard.writeText(txt); toast("복사했어요: " + txt); } catch { toast(txt); }
@@ -1583,7 +2010,9 @@ $("eventForm").onsubmit = e => {
   const dates = repeatOn() ? repeatDates() : [d];
   if (!dates.length) { toast(repeatDays.size ? "고른 기간 안에 해당 요일이 없어요" : "반복할 요일을 골라 주세요"); return; }
   const series = dates.length > 1 ? "s" + uid() : undefined;
-  for (const day of dates) S.events.push({ id: uid(), date: day, title, start: s, end: en, kind: "fixed", memo: $("evMemo").value.trim(), remind: readRemind("evRemind"), series });
+  const lk = lookState.ev || {};
+  for (const day of dates) S.events.push({ id: uid(), date: day, title, start: s, end: en, kind: "fixed", memo: $("evMemo").value.trim(), remind: readRemind("evRemind"), series,
+    priority: +$("evPri").value || 2, color: lk.color || undefined, icon: lk.icon || undefined });
   let moved = 0; for (const day of dates.filter(x => S.plans[x])) moved += replanIfNeeded(day, `새 일정 ‘${title}’`);
   view = dates[0]; $("evTitle").value = ""; $("evMemo").value = ""; resetRepeat();
   save(); closeSheet(); go("today");
@@ -1592,16 +2021,19 @@ $("eventForm").onsubmit = e => {
 $("taskForm").onsubmit = e => {
   e.preventDefault();
   const title = $("tkTitle").value.trim(); if (!title) { toast("할 일 이름을 적어 주세요"); return; }
-  S.tasks.push({ id: uid(), title, minutes: +$("tkMin").value, priority: +$("tkPri").value, due: $("tkDue").value || null, done: false, memo: $("tkMemo").value.trim(), remind: readRemind("tkRemind"), createdAt: Date.now() });
+  const due = $("tkDue").value || null, memoOnly = !due && $("tkPlan").value === "memo", lk = lookState.tk || {};
+  S.tasks.push({ id: uid(), title, minutes: +$("tkMin").value, priority: +$("tkPri").value, due, done: false, memo: $("tkMemo").value.trim(), remind: readRemind("tkRemind"), createdAt: Date.now(),
+    memoOnly: memoOnly || undefined, color: lk.color || undefined, icon: lk.icon || undefined });
   $("tkTitle").value = ""; $("tkDue").value = ""; $("tkMemo").value = "";
   save(); closeSheet(); render();
-  if (S.settings.autoPlan) autoPlan(); else toast("할 일을 추가했어요");
+  if (memoOnly) toast("메모로 남겼어요. 할 일 탭 ‘메모’에 있어요", { label: "보기", run: () => go("tasks") });
+  else if (S.settings.autoPlan) autoPlan(); else toast("할 일을 추가했어요");
 };
 
 $("taskGroups").addEventListener("click", e => {
   const r = e.target.closest("[data-restore]"), d = e.target.closest("[data-purge]");
   if (r) { const t = S.tasks.find(x => x.id === r.dataset.restore); if (t) { t.archivedAt = null; t.carry = 0; save(); render(); toast("다시 넣었어요. 빈 시간에 배치할게요"); autoPlan(); } e.stopPropagation(); }
-  if (d) { const t = S.tasks.find(x => x.id === d.dataset.purge); if (t) { const done = undoable(`‘${t.title}’을 삭제했어요`); S.tasks = S.tasks.filter(x => x.id !== t.id); save(); render(); done(); } e.stopPropagation(); }
+  if (d) { const t = S.tasks.find(x => x.id === d.dataset.purge); if (t) { const done = undoable(`‘${t.title}’${eul(t.title)} 삭제했어요`); S.tasks = S.tasks.filter(x => x.id !== t.id); save(); render(); done(); } e.stopPropagation(); }
 }, true);
 $("taskGroups").onclick = e => { const b = e.target.closest("[data-task]"); if (b) openTaskEdit(b.dataset.task); };
 $("taskGroups").onchange = e => {
@@ -1637,7 +2069,7 @@ $("feelBar").onclick = e => {
 let editing = null;
 function openEventEdit(id) {
   editing = S.events.find(x => x.id === id); if (!editing) return;
-  $("shTitle").value = editing.title; $("shMemo").value = editing.memo || ""; setRemindSel("shRemind", effRemind(editing, "ev")); $("shDate").value = editing.date; $("shStart").value = editing.start; $("shEnd").value = editing.end;
+  $("shTitle").value = editing.title; $("shMemo").value = editing.memo || ""; $("shPri").value = String(editing.priority || 2); syncPicks(); setLook("sh", editing.color, editing.icon); setRemindSel("shRemind", effRemind(editing, "ev")); $("shDate").value = editing.date; $("shStart").value = editing.start; $("shEnd").value = editing.end;
   $("shNote").textContent = "시간을 바꾸면 ‘변경됨’으로 표시되고, 겹치는 할 일은 자동으로 옮겨져요.";
   const inSeries = !!editing.series && S.events.filter(x => x.series === editing.series).length > 1;
   $("shScopeBox").hidden = !inSeries; setScope("one");
@@ -1652,7 +2084,8 @@ $("sheetForm").onsubmit = e => {
   if (scope === "future" && editing.series) {
     const s0 = $("shStart").value, e0 = $("shEnd").value;
     if (!(toMin(e0) > toMin(s0))) { $("shNote").textContent = "끝나는 시간이 시작보다 늦어야 해요."; return; }
-    const list = seriesFrom(editing), patch = { title: $("shTitle").value.trim() || editing.title, start: s0, end: e0, memo: $("shMemo").value.trim(), remind: readRemind("shRemind") };
+    const list = seriesFrom(editing), patch = { title: $("shTitle").value.trim() || editing.title, start: s0, end: e0, memo: $("shMemo").value.trim(), remind: readRemind("shRemind"),
+      priority: +$("shPri").value || 2, color: lookState.sh.color || undefined, icon: lookState.sh.icon || undefined };
     list.forEach(x => Object.assign(x, patch));
     let n = 0; for (const x of list) if (S.plans[x.date]) n += replanIfNeeded(x.date, `바뀐 반복 일정 ‘${patch.title}’`);
     editing = null; closeSheet(); save(); render();
@@ -1665,11 +2098,13 @@ $("sheetForm").onsubmit = e => {
   const moved = editing.start !== s || editing.end !== en || editing.date !== d;
   if (moved && !editing.changed) { editing.orig = `${editing.date === d ? "" : editing.date.slice(5).replace("-","/") + " "}${editing.start}–${editing.end}`; editing.changed = true; }
   const memoChanged = (editing.memo || "") !== $("shMemo").value.trim();
-  Object.assign(editing, { title: $("shTitle").value.trim() || editing.title, start: s, end: en, date: d, memo: $("shMemo").value.trim(), remind: readRemind("shRemind") });
+  const lookChanged = (editing.color || "") !== lookState.sh.color || (editing.icon || "") !== lookState.sh.icon || (editing.priority || 2) !== (+$("shPri").value || 2);
+  Object.assign(editing, { title: $("shTitle").value.trim() || editing.title, start: s, end: en, date: d, memo: $("shMemo").value.trim(), remind: readRemind("shRemind"),
+    priority: +$("shPri").value || 2, color: lookState.sh.color || undefined, icon: lookState.sh.icon || undefined });
   const n = replanIfNeeded(d, `바뀐 일정 ‘${editing.title}’`);
   if (oldDate !== d && S.plans[oldDate]) replanIfNeeded(oldDate, "일정 변경");
   editing = null; closeSheet(); view = d; save(); render();
-  toast(moved ? `일정을 바꿨어요${n ? " · 겹친 할 일을 옮겼어요" : ""}` : memoChanged ? "메모를 저장했어요" : "저장했어요");
+  toast(moved ? `일정을 바꿨어요${n ? " · 겹친 할 일을 옮겼어요" : ""}` : memoChanged ? "메모를 저장했어요" : lookChanged ? "색·아이콘을 바꿨어요" : "저장했어요");
 };
 $("shDelete").onclick = () => {
   if (!editing) return;
@@ -1689,14 +2124,19 @@ function openTaskEdit(id) {
   $("teTitle").value = editingTask.title; $("teMin").value = String(editingTask.minutes);
   syncPicks();
   $("tePri").value = String(editingTask.priority); $("teDue").value = editingTask.due || ""; $("teMemo").value = editingTask.memo || ""; setRemindSel("teRemind", effRemind(editingTask, "tk"));
+  $("tePlan").value = editingTask.memoOnly ? "memo" : "ai"; syncPicks(); syncPlan("te"); setLook("te", editingTask.color, editingTask.icon);
   openSheet("taskSheet");
 }
 $("taskEditForm").onsubmit = e => {
   e.preventDefault(); if (!editingTask) return;
-  const changedLen = editingTask.minutes !== +$("teMin").value;
+  const due = $("teDue").value || null, memoOnly = !due && $("tePlan").value === "memo";
+  const wasMemo = !!editingTask.memoOnly;
+  const changedLen = editingTask.minutes !== +$("teMin").value || memoOnly !== wasMemo;
   if (changedLen) { const id = editingTask.id, t0 = today(); for (const [k, p] of Object.entries(S.plans)) if (k >= t0) p.blocks = (p.blocks||[]).filter(b => b.taskId !== id); }
-  Object.assign(editingTask, { title: $("teTitle").value.trim() || editingTask.title, minutes: +$("teMin").value, priority: +$("tePri").value, due: $("teDue").value || null, memo: $("teMemo").value.trim(), remind: readRemind("teRemind") });
-  editingTask = null; closeSheet(); save(); render(); toast("저장했어요");
+  Object.assign(editingTask, { title: $("teTitle").value.trim() || editingTask.title, minutes: +$("teMin").value, priority: +$("tePri").value, due, memo: $("teMemo").value.trim(), remind: readRemind("teRemind"),
+    memoOnly: memoOnly || undefined, color: lookState.te.color || undefined, icon: lookState.te.icon || undefined });
+  editingTask = null; closeSheet(); save(); render();
+  toast(memoOnly && !wasMemo ? "메모로 바꿨어요. 시간표에서 뺐어요" : !memoOnly && wasMemo ? "시간표에 넣을게요" : "저장했어요");
   if (changedLen) autoPlan();
 };
 $("teDelete").onclick = () => {
@@ -1778,6 +2218,7 @@ async function enterApp(isNew) {
     if (S.events.length || S.tasks.length) save();
   }
   insights = resp?.insights || null;
+  applyTheme(S.settings.theme);
   try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz && S.settings.tz !== tz) { S.settings.tz = tz; save(); } } catch {}
   view = today();
   $("authView").hidden = true; $("appView").hidden = false;
@@ -1788,10 +2229,12 @@ async function enterApp(isNew) {
   lastDay = today();
   autoPlan();
   if (S.settings.notify) subscribeDevice(false).then(() => { renderNotify(); syncReminders(true); });
+  pullInbox();
+  if (!S.settings.theme) { renderThemePickers(); openSheet("themeSheet"); }
   if (isNew) toast(`${auth.username} 님, 환영해요. + 버튼으로 할 일부터 추가해 보세요.`);
 }
 function logout(msg) {
-  auth = null; S = DEFAULT(); closeSheet();
+  auth = null; S = DEFAULT(); closeSheet(); siriInfo = null; renderLegend();
   try { localStorage.removeItem(TOKEN_KEY); } catch {}
   $("appView").hidden = true; $("authView").hidden = false; setMode("login");
   if (msg) $("authErr").textContent = msg;
@@ -1808,7 +2251,7 @@ function onNewDayCheck() {
   if (lastDay !== today()) { if (view === lastDay) view = today(); lastDay = today(); render(); autoPlan(); }
 }
 setInterval(() => { if (!auth) return; onNewDayCheck(); if (view === today()) { renderNow(); renderTimeline(); } }, 60000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && auth) { checkAlarm(); onNewDayCheck(); render(); autoPlan(); syncReminders(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && auth) { onNewDayCheck(); render(); pullInbox(); autoPlan(); syncReminders(); } });
 
 /* PWA */
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
