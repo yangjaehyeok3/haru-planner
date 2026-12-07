@@ -127,3 +127,37 @@ alter table profiles add column if not exists carry_low text not null default 'n
 alter table profiles add column if not exists due_notify boolean not null default true; -- 마감까지 못 끝낸 할 일 알림
 alter table profiles add column if not exists connect_key_hash text; -- 시리·단축어 연결 키(해시만 저장)
 alter table profiles add column if not exists connect_key_at timestamptz;
+
+-- 함께 쓰기: 초대 코드로 같은 달력을 쓰는 사람들 (한 사람은 한 달력에만)
+create table if not exists share_groups (
+  id          uuid primary key default gen_random_uuid(),
+  invite_code text not null unique,                  -- 초대 코드 (예: K7QM2P), 새로 만들면 바뀜
+  created_by  uuid references users(id) on delete set null,
+  created_at  timestamptz not null default now()
+);
+create table if not exists share_members (
+  group_id  uuid not null references share_groups(id) on delete cascade,
+  user_id   uuid not null unique references users(id) on delete cascade,
+  joined_at timestamptz not null default now(),
+  primary key (group_id, user_id)
+);
+-- 함께 쓰는 일정: assignee가 비어 있으면 ‘함께’(모두의 시간표), 있으면 그 사람의 일정
+create table if not exists shared_events (
+  id         text primary key,
+  group_id   uuid not null references share_groups(id) on delete cascade,
+  created_by uuid references users(id) on delete set null,
+  assignee   uuid references users(id) on delete cascade,
+  date       date not null,
+  start_time time not null,
+  end_time   time not null check (end_time > start_time),
+  title      text not null,
+  memo       text not null default '',
+  priority   smallint not null default 2,
+  color      text,
+  icon       text,
+  updated_at timestamptz not null default now()
+);
+create index if not exists shared_events_group_date on shared_events (group_id, date);
+alter table share_groups  enable row level security;
+alter table share_members enable row level security;
+alter table shared_events enable row level security;

@@ -46,7 +46,11 @@ const writeInbox = (u, list) => redis("SET", `inbox:${u}`, JSON.stringify(list.s
 async function dayInfo(p, date, inbox) {
   const db = sql();
   const [events, blocks, [log]] = await Promise.all([
-    db`select title, to_char(start_time,'HH24:MI') s, to_char(end_time,'HH24:MI') e from events where user_id = ${p.user_id} and date = ${date}`,
+    // 내 일정 + 함께 쓰는 일정 중 ‘함께’이거나 나에게 정해진 것
+    db`select title, to_char(start_time,'HH24:MI') s, to_char(end_time,'HH24:MI') e from events where user_id = ${p.user_id} and date = ${date}
+       union all
+       select e.title, to_char(e.start_time,'HH24:MI'), to_char(e.end_time,'HH24:MI') from shared_events e join share_members m on m.group_id = e.group_id
+       where m.user_id = ${p.user_id} and e.date = ${date} and (e.assignee is null or e.assignee = ${p.user_id})`,
     db`select t.title, to_char(b.start_time,'HH24:MI') s, to_char(b.end_time,'HH24:MI') e from task_blocks b join tasks t on t.id = b.task_id
        where b.user_id = ${p.user_id} and b.date = ${date} and t.done_at is null order by b.start_time`,
     db`select breakfast from day_logs where user_id = ${p.user_id} and date = ${date}`,

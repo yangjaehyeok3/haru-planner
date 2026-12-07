@@ -90,7 +90,7 @@ textarea:focus-visible{outline:2px solid var(--fixed);outline-offset:2px}
 .memo::before{content:"메모 · ";color:var(--muted);font-weight:600}
 input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-width:0;width:100%;min-height:46px}
 input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--task);padding:0;flex:none}
-label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;display:grid;gap:5px}
+label{font-size:14px;color:var(--ink);font-weight:700;letter-spacing:0;display:grid;gap:6px;min-width:0}
 .btn-dawn{background:var(--dawn);border-color:var(--dawn);color:#fff}
 .btn-task{background:var(--task);border-color:var(--task);color:var(--surface)}
 .btn-ghost{background:transparent;border-color:transparent;color:var(--muted)}
@@ -98,15 +98,18 @@ label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em;dis
 .btn-block{width:100%}
 .btn-sm{min-height:36px;padding:6px 12px;font-size:14px}
 .hint{color:var(--muted);font-size:13px;margin:0}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+/* 아이폰 날짜·시간 칸이 화면 밖으로 넘치지 않게 */
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>*{flex:1 1 0}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
 
 /* 앱 골격 */
-.app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(var(--tabbar) + var(--safe-b) + 24px)}
+.app{max-width:560px;margin:0 auto;overflow-x:clip;min-height:100vh;min-height:100dvh;padding-bottom:calc(var(--tabbar) + var(--safe-b) + 24px)}
 .appbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:calc(var(--safe-t) + 12px) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));display:grid;gap:10px}
 .appbar-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px}
 .appbar h1{font-size:24px;letter-spacing:-.02em;line-height:1.2}
@@ -246,7 +249,8 @@ details.archived{display:grid;gap:8px}
 .bell{display:inline-flex;align-items:center;gap:3px;color:var(--muted)}
 .bell svg{width:13px;height:13px}
 .field{display:grid;gap:6px}
-.flabel{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.flabel{font-size:14px;color:var(--ink);font-weight:700;letter-spacing:0}
+.flabel small{font-weight:500;color:var(--muted)}
 .pick{display:flex;gap:6px}
 .pick button{flex:1 1 0;min-height:44px;padding:6px 8px;border-radius:12px;background:var(--bg);font-size:15px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .pick.scroll{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
@@ -313,7 +317,7 @@ details.archived{display:grid;gap:8px}
 
 /* 아래에서 올라오는 시트 */
 .sheet-bg{position:fixed;inset:0;background:rgba(10,14,22,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
-.sheet{background:var(--surface);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+.sheet{background:var(--surface);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:88vh;max-height:88dvh;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:8px max(18px,env(safe-area-inset-right,0px)) calc(18px + var(--safe-b)) max(18px,env(safe-area-inset-left,0px));display:grid;gap:14px;animation:up .2s ease-out}
 .sheet::before{content:"";width:40px;height:5px;border-radius:3px;background:var(--line);justify-self:center;margin-bottom:2px}
 .sheet-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -405,7 +409,31 @@ details.guide li b{font-weight:700}
 .rules{display:grid;gap:8px}
 .rules label{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;font-size:14px;color:var(--ink);letter-spacing:0}
 .rules label select{min-height:42px}
-@media (prefers-reduced-motion:reduce){.spin,.sheet{animation:none}.switch::after{transition:none}}
+
+/* 음성 입력 */
+.voice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.mic{width:50px;height:50px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--dawn-soft);border-color:transparent;color:var(--dawn)}
+.mic svg{width:24px;height:24px}
+.mic[aria-pressed="true"]{background:var(--danger);color:#fff;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--danger) 45%,transparent)}50%{box-shadow:0 0 0 10px transparent}}
+/* 함께 쓰기 */
+.who{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--c-ink);white-space:nowrap}
+.who i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block}
+.item.other{opacity:.75;border-left-style:dashed}
+.whopick{display:grid;gap:6px}
+.whopick button{display:flex;align-items:center;gap:12px;justify-content:flex-start;min-height:52px;padding:6px 12px;border-radius:12px;background:var(--bg);text-align:left;font-size:15px}
+.whopick button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.whopick button[aria-pressed="true"]::after{content:"✓";margin-left:auto;font-weight:800;color:var(--fixed)}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--c-ic);color:var(--c-ink);position:relative;flex:none}
+.av svg{width:18px;height:18px}
+.av::after{content:"";position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:var(--c);border:2px solid var(--surface)}
+.whopick small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.members{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.members li{display:flex;align-items:center;gap:10px;font-weight:600}
+.code{font-family:var(--font-mono);font-size:26px;font-weight:600;letter-spacing:.18em;text-align:center;background:var(--bg);border-radius:12px;padding:10px}
+.joinbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.joinbox input{text-transform:uppercase;letter-spacing:.12em;font-family:var(--font-mono)}
+@media (prefers-reduced-motion:reduce){.spin,.sheet,.mic{animation:none}.switch::after{transition:none}}
 </style>
 </head>
 <body>
@@ -424,6 +452,7 @@ details.guide li b{font-weight:700}
     </div>
     <label>아이디<input id="authUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="영문 소문자·숫자 3~20자" required></label>
     <label>비밀번호<input id="authPass" type="password" autocomplete="current-password" placeholder="6자 이상" required></label>
+    <p class="hint" id="inviteNote" hidden>함께 쓰기 초대 링크로 들어왔어요. 로그인하거나 가입하면 바로 함께 쓸 수 있어요.</p>
     <p class="err" id="authErr" role="alert"></p>
     <button class="btn-dawn btn-block" type="submit" id="authSubmit">로그인</button>
     <div class="demo">
@@ -587,6 +616,8 @@ details.guide li b{font-weight:700}
         <p class="hint">할 일 시간이 지났는데 체크가 안 되어 있으면, 중요도에 따라 이렇게 옮겨요.</p>
         <div class="rules" id="carryRules"></div>
       </div>
+      <p class="section-label">함께 쓰기</p>
+      <div class="card" id="shareCard"></div>
       <p class="section-label">시리 · 단축어</p>
       <div class="card" id="siriCard">
         <p class="hint">아이폰 <b>단축어</b> 앱에 연결하면 <span class="say">시리야, 오늘 일정</span>으로 브리핑을 듣고, 말로 일정·할 일을 넣고, 매일 밤 시계 앱 알람도 자동으로 맞춰요.</p>
@@ -654,8 +685,10 @@ details.guide li b{font-weight:700}
       <button role="tab" data-pane="task" aria-selected="false">할 일</button>
     </div>
     <form id="suddenForm" data-panel="quick" style="display:grid;gap:12px">
-      <p class="hint">말하듯 적으면 AI가 날짜와 시간을 읽고, 겹치는 할 일은 자동으로 옮겨요.</p>
-      <input id="suddenText" placeholder="예: 내일 오후 3시에 팀플 회의 1시간" autocomplete="off" enterkeyhint="done">
+      <p class="hint">말하거나 적으면 AI가 날짜와 시간을 읽고, 겹치는 할 일은 자동으로 옮겨요. <b>마이크</b>를 누르고 말해 보세요.</p>
+      <div class="voice"><input id="suddenText" placeholder="예: 내일 오후 3시에 팀플 회의 1시간" autocomplete="off" enterkeyhint="done">
+        <button type="button" class="mic" id="suddenMic" aria-pressed="false" aria-label="말로 입력"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4"/></svg></button></div>
+      <p class="hint" id="micHint" hidden></p>
       <div class="chips" id="suddenChips">
         <button type="button">오늘 저녁 7시 약속</button><button type="button">내일 오전 10시 회의 1시간</button><button type="button">모레 오후 2시 팀플 2시간</button>
       </div>
@@ -668,6 +701,7 @@ details.guide li b{font-weight:700}
         <label>시작<input type="time" id="evStart" value="09:00" required></label>
         <label>끝<input type="time" id="evEnd" value="10:30" required></label>
       </div>
+      <div class="field" id="evWhoBox" hidden><span class="flabel">누구의 일정인가요?</span><div class="whopick" data-who="evWho" id="evWhoPick"></div><input type="hidden" id="evWho" value="me"></div>
       <div class="field"><span class="flabel">중요도</span><div class="pick pri3" data-for="evPri"><button type="button" data-v="1"><i class="pd p1"></i>높음</button><button type="button" data-v="2"><i class="pd p2"></i>보통</button><button type="button" data-v="3"><i class="pd p3"></i>낮음</button></div><input type="hidden" id="evPri" value="2"></div>
       <div class="lookbox" id="evLook"></div>
       <label>알림<select id="evRemind" class="remind-sel"></select></label>
@@ -734,6 +768,7 @@ details.guide li b{font-weight:700}
       <label>시작<input type="time" id="shStart" required></label>
       <label>끝<input type="time" id="shEnd" required></label>
     </div>
+    <div class="field" id="shWhoBox" hidden><span class="flabel">누구의 일정인가요?</span><div class="whopick" data-who="shWho" id="shWhoPick"></div><input type="hidden" id="shWho" value="me"></div>
     <div class="field"><span class="flabel">중요도</span><div class="pick pri3" data-for="shPri"><button type="button" data-v="1"><i class="pd p1"></i>높음</button><button type="button" data-v="2"><i class="pd p2"></i>보통</button><button type="button" data-v="3"><i class="pd p3"></i>낮음</button></div><input type="hidden" id="shPri" value="2"></div>
     <div class="lookbox" id="shLook"></div>
     <label>알림<select id="shRemind" class="remind-sel"></select></label>
@@ -776,6 +811,17 @@ details.guide li b{font-weight:700}
 </div>
 <aside class="legend" id="legend" aria-label="색상 설명"></aside>
 
+<!-- 함께 쓰기 초대 -->
+<div class="sheet-bg" id="joinSheet" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="joinH">
+    <div class="sheet-head"><h2 id="joinH">함께 쓰기 초대</h2><button class="btn-ghost btn-sm" data-close>닫기</button></div>
+    <p id="joinText"></p>
+    <p class="hint">함께 쓰면 ‘함께’ 일정과 나에게 정해 준 일정이 내 시간표에 들어와요. 내 개인 일정은 그대로 나만 봐요.</p>
+    <button class="btn-dawn btn-block" id="joinYes">함께 쓰기</button>
+    <button class="btn-ghost btn-block" id="joinNo">나중에</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" hidden></div>
 <div class="feel" id="feelBar" hidden role="dialog" aria-labelledby="feelQ">
   <p id="feelQ">예상보다 어땠나요?</p>
@@ -811,6 +857,7 @@ const ICON_LABEL = { cake: "생일", "pencil-line": "시험", presentation: "발
   plane: "여행", music: "음악", clapperboard: "영화", "gamepad-2": "게임", bed: "잠", calendar: "일정", "circle-check": "할 일", star: "중요", pill: "약", sparkles: "특별",
   phone: "전화", bus: "이동", "alarm-clock": "알람", sun: "아침", brush: "미용" };
 const ICON_KEYS = Object.keys(ICON_LABEL);
+ICON_SVG.user = '<circle cx="12" cy="7" r="4"/><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>';
 const svgIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_SVG[k] || ICON_SVG.calendar}</svg>`;
 const COLORS = [["pink","분홍"],["orange","주황"],["yellow","노랑"],["green","초록"],["teal","청록"],["blue","파랑"],["purple","보라"],["gray","회색"]];
 const CATS = {
@@ -838,6 +885,7 @@ const LOOK_RULES = [
   [/병원|치과|진료|검진|한의원/, "health", "stethoscope"],
   [/약 먹|영양제|복용/, "health", "pill"],
   [/카페|커피/, "social", "coffee"],
+  [/외식|맛집|회식|저녁 약속/, "social", "utensils"],
   [/아침|점심|저녁|식사|밥|브런치|요리/, "routine", "utensils"],
   [/기상|낮잠|수면/, "routine", "bed"],
   [/장보기|마트|쇼핑|택배/, "routine", "shopping-cart"],
@@ -901,6 +949,25 @@ const TOKEN_KEY = "2morrow-auth";
 let auth = null;
 const lsKey = () => "2morrow-data:" + (auth?.username || "");
 
+/* ---------- 함께 쓰기 (공유 달력) ---------- */
+// 개인 일정은 S.events(나만), 함께 쓰는 일정은 SH.events(서버에서 받아 옴)
+let SH = { group: null, events: [] };
+const shKey = () => "2morrow-shared:" + (auth?.username || "");
+const me = () => auth?.username || "";
+const sharedAll = () => (SH.events || []).map(e => ({ ...e, kind: "fixed", shared: true }));
+const forMe = e => e.who === "together" || e.who === me();
+const sharedMineOn = d => sharedAll().filter(e => e.date === d && forMe(e));
+const othersOn = d => sharedAll().filter(e => e.date === d && !forMe(e)).sort((a, b) => toMin(a.start) - toMin(b.start));
+const myEventsAll = () => [...S.events, ...sharedAll().filter(forMe)];
+function memberColor(u) {
+  if (u === "together") return "purple";
+  if (u === me() || u === "me") return "teal";
+  const others = (SH.group?.members || []).map(m => m.u).filter(x => x !== me());
+  return ["blue", "orange", "pink", "green", "yellow", "gray"][Math.max(0, others.indexOf(u)) % 6];
+}
+const whoLabel = w => w === "together" ? "함께" : w === me() ? "나" : w;
+const whoChip = e => e.shared ? `<span class="who tint c-${memberColor(e.who)}"><i></i>${esc(whoLabel(e.who))}</span>` : "";
+
 function normalize(x) {
   const d = DEFAULT();
   if (!x || typeof x !== "object") return d;
@@ -952,7 +1019,8 @@ const callAI = body => api("api/ai", { method: "POST", body, timeout: 60000 });
 const aiErrorText = code => ({ rate_limited: "AI 사용량이 잠시 많아요.", no_key: "서버에 AI 키가 아직 설정되지 않았어요.", bad_key: "서버의 AI 키가 올바르지 않아요.", offline: "오프라인이에요.", refused: "AI가 이 요청은 처리하지 않았어요." }[code] || "AI 응답을 못 받았어요.");
 
 /* ---------- 계산 ---------- */
-const eventsOn = d => S.events.filter(e => e.date === d).sort((a,b) => toMin(a.start) - toMin(b.start));
+// 그날 내 일정: 개인 일정 + 함께 쓰는 일정 중 ‘함께’이거나 나에게 정해진 것
+const eventsOn = d => [...S.events.filter(e => e.date === d), ...sharedMineOn(d)].sort((a,b) => toMin(a.start) - toMin(b.start));
 const hasBreakfast = d => d in S.breakfast ? !!S.breakfast[d] : !!S.settings.defaultBreakfast;
 // 기상: 정한 기상 시간에 일어남. 첫 일정이 일러서 그 시간으론 늦으면 (첫 일정 − 이동 − 준비 − 아침)으로 당김
 function wakeInfo(d) {
@@ -1267,7 +1335,7 @@ function computeReminders() {
   const now = Date.now(), end = now + 6 * 864e5, out = [];
   const ts = (d, hhmm) => new Date(`${d}T${hhmm}:00`).getTime();
   const add = (key, at, title, body) => { if (at > now + 30e3 && at < end) out.push({ key, at, title, body }); };
-  for (const e of S.events) {
+  for (const e of myEventsAll()) {
     const m = effRemind(e, "ev"); if (m == null) continue;
     const at = ts(e.date, e.start) - m * 60e3;
     add(`e-${e.id}-${at}`, at, e.title, `${remLead(m)} · ${e.start}–${e.end}${e.memo ? " · " + e.memo : ""}`);
@@ -1447,13 +1515,14 @@ function go(name) {
   document.querySelectorAll(".tab").forEach(b => { if (b.dataset.tab === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   window.scrollTo(0, 0);
   try { localStorage.setItem("2morrow-tab", name); } catch {}
+  if (name === "settings") renderSettings();
   render();
 }
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => go(b.dataset.tab));
 
 let openSheetId = null;
 function openSheet(id) { closeSheet(); openSheetId = id; $(id).hidden = false; document.body.classList.add("locked"); }
-function closeSheet() { if (openSheetId) $(openSheetId).hidden = true; openSheetId = null; document.body.classList.remove("locked"); }
+function closeSheet() { if (rec) { try { rec.abort(); } catch {} } if (openSheetId) $(openSheetId).hidden = true; openSheetId = null; document.body.classList.remove("locked"); }
 document.querySelectorAll(".sheet-bg").forEach(bg => bg.addEventListener("click", e => { if (e.target === bg || e.target.closest("[data-close]")) closeSheet(); }));
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
 
@@ -1467,7 +1536,7 @@ function openAdd(pane, date) {
   $("evDate").value = date || view;
   setRemindSel("evRemind", S.settings.eventRemind); setRemindSel("tkRemind", S.settings.taskRemind);
   $("tkMin").value = "60"; $("tkPri").value = "2"; $("evPri").value = "2"; $("tkPlan").value = "ai"; syncPicks();
-  setLook("ev"); setLook("tk"); syncPlan("tk");
+  setLook("ev"); setLook("tk"); syncPlan("tk"); renderWho("ev", "me"); micHint("");
   resetRepeat();
   openSheet("addSheet");
   const first = document.querySelector(`#addSheet [data-panel="${pane || (tab === "tasks" ? "task" : "quick")}"] input`);
@@ -1507,7 +1576,7 @@ function scrollStripTo(d, align, smooth) {
 function renderWeek(opts = {}) {
   let rebuilt = false;
   if (!strip || strip.builtOn !== today() || view < strip.from || view > strip.to) { buildStrip(view < today() ? view : today()); rebuilt = true; }
-  const busy = new Set(S.events.map(e => e.date)), t = today();
+  const busy = new Set(myEventsAll().map(e => e.date)), t = today();
   $("week").querySelectorAll("[data-day]").forEach(b => {
     const d = b.dataset.day;
     b.classList.toggle("today", d === t); b.classList.toggle("has", busy.has(d));
@@ -1535,7 +1604,7 @@ function setCalMode(m) {
 }
 function monthsWithItems(y) {
   const set = new Set(); const pre = `${y}-`;
-  S.events.forEach(e => { if (e.date.startsWith(pre)) set.add(+e.date.slice(5, 7)); });
+  myEventsAll().forEach(e => { if (e.date.startsWith(pre)) set.add(+e.date.slice(5, 7)); });
   return set;
 }
 function renderPicker() {
@@ -1578,7 +1647,7 @@ $("calPicker").onclick = e => {
 };
 function shiftMonth(ym, n) { const [y, m] = ym.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; }
 function dayMarks(d) {
-  const ev = S.events.filter(e => e.date === d);
+  const ev = eventsOn(d);
   const blocks = (S.plans[d]?.blocks || []).filter(b => S.tasks.some(t => t.id === b.taskId && !t.done));
   return { fixed: ev.some(e => e.kind !== "sudden"), sudden: ev.some(e => e.kind === "sudden"), task: blocks.length > 0 };
 }
@@ -1598,7 +1667,8 @@ function renderCal() {
   $("calGrid").innerHTML = cells.join("");
   // 고른 날 미리보기
   const items = [
-    ...eventsOn(calSel).map(e => ({ s: e.start, title: e.title, sub: e.memo || (e.kind === "sudden" ? "급한 일정" : "") })),
+    ...eventsOn(calSel).map(e => ({ s: e.start, title: e.title, sub: e.shared ? `${whoLabel(e.who)} · 함께 쓰는 일정` : e.memo || (e.kind === "sudden" ? "급한 일정" : "") })),
+    ...othersOn(calSel).map(e => ({ s: e.start, title: e.title, sub: `${e.who} 님 일정` })),
     ...(S.plans[calSel]?.blocks || []).map(b => { const tk = S.tasks.find(x => x.id === b.taskId); return tk ? { s: b.start, title: (tk.done ? "✓ " : "") + tk.title, sub: "할 일" } : null; }).filter(Boolean)
   ].sort((a, b) => toMin(a.s) - toMin(b.s));
   $("calDay").innerHTML = `<h3>${esc(dayLabel(calSel))}</h3>` + (items.length
@@ -1708,6 +1778,7 @@ function renderTimeline() {
   const conflictSet = new Set(conflicts(view).map(b => b.taskId + b.start));
   const rows = [{ s: wi.wake, e: wi.wake, kind: "wake" }];
   eventsOn(view).forEach(e => rows.push({ s: toMin(e.start), e: toMin(e.end), kind: e.kind, ev: e }));
+  othersOn(view).forEach(e => rows.push({ s: toMin(e.start), e: toMin(e.end), kind: "other", ev: e }));
   (p?.blocks || []).forEach(b => { const t = S.tasks.find(x => x.id === b.taskId); if (t) rows.push({ s: toMin(b.start), e: toMin(b.end), kind: "task", t, b }); });
   rows.sort((a,b) => a.s - b.s || (a.kind === "wake" ? -1 : 1));
   const tl = $("timeline");
@@ -1719,7 +1790,7 @@ function renderTimeline() {
   } else {
     let html = "", lastEnd = null;
     for (const r of rows) {
-      if (lastEnd != null && r.kind !== "wake" && r.s - lastEnd >= 30) html += `<div class="slot"><div></div><div class="gap">빈 시간 ${dur(r.s - lastEnd)}</div></div>`;
+      if (lastEnd != null && r.kind !== "wake" && r.kind !== "other" && r.s - lastEnd >= 30) html += `<div class="slot"><div></div><div class="gap">빈 시간 ${dur(r.s - lastEnd)}</div></div>`;
       if (r.kind === "wake") {
         html += `<div class="slot"><div class="t">${fromMin(r.s)}</div><button class="item tint c-purple" data-goalarm>
           <span class="ic">${svgIcon("bed")}</span>
@@ -1737,14 +1808,14 @@ function renderTimeline() {
           <button class="tcheck" data-check="${esc(r.t.id)}" aria-pressed="${!!r.t.done}" aria-label="${r.t.done ? "완료 취소" : "완료"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div>`;
       } else {
         const e = r.ev, sud = e.kind === "sudden", lk = look(e, "event");
-        html += `<div class="slot"><div class="t">${esc(e.start)}</div><div class="item tint c-${lk.color}">
+        html += `<div class="slot"><div class="t">${esc(e.start)}</div><div class="item tint c-${lk.color}${r.kind === "other" ? " other" : ""}">
           <span class="ic">${svgIcon(lk.icon)}</span>
           <button class="tbody" data-edit="${esc(e.id)}">
           <span class="title">${esc(e.title)}</span>
-          <span class="meta"><span class="tag">${esc(tagText(e, "event", lk))}</span><span class="tr">${esc(e.start)}–${esc(e.end)}</span>${sud ? '<span class="chip c-sudden">급한 일정</span>' : e.series ? '<span class="chip c-bell">매주</span>' : ""}${e.changed ? `<span class="chip c-changed">변경됨</span><span>원래 ${esc(e.orig)}</span>` : ""}${S.settings.notify && effRemind(e, "ev") != null ? bellTag(effRemind(e, "ev")) : ""}</span>${e.memo ? `<span class="memo">${esc(e.memo)}</span>` : ""}</button>
+          <span class="meta">${whoChip(e)}<span class="tag">${esc(tagText(e, "event", lk))}</span><span class="tr">${esc(e.start)}–${esc(e.end)}</span>${sud ? '<span class="chip c-sudden">급한 일정</span>' : e.series ? '<span class="chip c-bell">매주</span>' : ""}${e.changed ? `<span class="chip c-changed">변경됨</span><span>원래 ${esc(e.orig)}</span>` : ""}${S.settings.notify && effRemind(e, "ev") != null ? bellTag(effRemind(e, "ev")) : ""}</span>${e.memo ? `<span class="memo">${esc(e.memo)}</span>` : ""}</button>
           <span></span></div></div>`;
       }
-      lastEnd = Math.max(lastEnd ?? 0, r.e);
+      if (r.kind !== "other") lastEnd = Math.max(lastEnd ?? 0, r.e);
     }
     tl.innerHTML = html;
   }
@@ -1795,7 +1866,7 @@ function renderSettings() {
   renderThemePickers();
   $("colorBySeg").querySelectorAll("[data-by]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.by === (st.colorBy || "type"))));
   $("carryRules").querySelectorAll("[data-carry]").forEach(sel => sel.value = carryRule({ priority: +sel.dataset.carry }));
-  renderSiri();
+  renderSiri(); renderShareCard();
 }
 
 /* ---------- 화면 스타일 ---------- */
@@ -1818,7 +1889,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-theme-pick]"); if (!b) return;
   S.settings.theme = b.dataset.themePick; applyTheme(S.settings.theme); save(); renderThemePickers(); render();
 });
-$("themeDone").onclick = () => { if (!S.settings.theme) { S.settings.theme = "basic"; applyTheme("basic"); save(); } closeSheet(); render(); };
+$("themeDone").onclick = () => { if (!S.settings.theme) { S.settings.theme = "basic"; applyTheme("basic"); save(); } closeSheet(); render(); checkJoin(); };
 $("colorBySeg").onclick = e => {
   const b = e.target.closest("[data-by]"); if (!b) return;
   S.settings.colorBy = b.dataset.by; save(); renderSettings(); render();
@@ -2009,6 +2080,8 @@ $("eventForm").onsubmit = e => {
   if (!(toMin(en) > toMin(s))) { toast("끝나는 시간이 시작보다 늦어야 해요"); return; }
   const dates = repeatOn() ? repeatDates() : [d];
   if (!dates.length) { toast(repeatDays.size ? "고른 기간 안에 해당 요일이 없어요" : "반복할 요일을 골라 주세요"); return; }
+  const who = SH.group ? $("evWho").value : "me";
+  if (who !== "me") { addShared(dates, title, s, en, who); return; }
   const series = dates.length > 1 ? "s" + uid() : undefined;
   const lk = lookState.ev || {};
   for (const day of dates) S.events.push({ id: uid(), date: day, title, start: s, end: en, kind: "fixed", memo: $("evMemo").value.trim(), remind: readRemind("evRemind"), series,
@@ -2068,10 +2141,12 @@ $("feelBar").onclick = e => {
 /* 일정 수정 */
 let editing = null;
 function openEventEdit(id) {
-  editing = S.events.find(x => x.id === id); if (!editing) return;
+  editing = S.events.find(x => x.id === id) || sharedAll().find(x => x.id === id); if (!editing) return;
+  renderWho("sh", editing.shared ? editing.who : "me");
+  $("shRemind").closest("label").hidden = !!editing.shared;
   $("shTitle").value = editing.title; $("shMemo").value = editing.memo || ""; $("shPri").value = String(editing.priority || 2); syncPicks(); setLook("sh", editing.color, editing.icon); setRemindSel("shRemind", effRemind(editing, "ev")); $("shDate").value = editing.date; $("shStart").value = editing.start; $("shEnd").value = editing.end;
-  $("shNote").textContent = "시간을 바꾸면 ‘변경됨’으로 표시되고, 겹치는 할 일은 자동으로 옮겨져요.";
-  const inSeries = !!editing.series && S.events.filter(x => x.series === editing.series).length > 1;
+  $("shNote").textContent = editing.shared ? `함께 쓰는 일정이에요${editing.by ? ` · ${editing.by} 님이 넣음` : ""}. 바꾸면 함께 쓰는 사람 모두에게 바로 보여요.` : "시간을 바꾸면 ‘변경됨’으로 표시되고, 겹치는 할 일은 자동으로 옮겨져요.";
+  const inSeries = !editing.shared && !!editing.series && S.events.filter(x => x.series === editing.series).length > 1;
   $("shScopeBox").hidden = !inSeries; setScope("one");
   openSheet("eventSheet");
 }
@@ -2081,6 +2156,8 @@ $("shScope").onclick = e => { const b = e.target.closest("[data-scope]"); if (b)
 const seriesFrom = ev => S.events.filter(x => x.series === ev.series && x.date >= ev.date);
 $("sheetForm").onsubmit = e => {
   e.preventDefault(); if (!editing) return;
+  const who = SH.group ? $("shWho").value : "me";
+  if (editing.shared || who !== "me") { saveSharedEdit(who); return; }
   if (scope === "future" && editing.series) {
     const s0 = $("shStart").value, e0 = $("shEnd").value;
     if (!(toMin(e0) > toMin(s0))) { $("shNote").textContent = "끝나는 시간이 시작보다 늦어야 해요."; return; }
@@ -2108,6 +2185,7 @@ $("sheetForm").onsubmit = e => {
 };
 $("shDelete").onclick = () => {
   if (!editing) return;
+  if (editing.shared) { deleteShared(editing); return; }
   if (scope === "future" && editing.series) {
     const ids = new Set(seriesFrom(editing).map(x => x.id)), done = undoable(`‘${editing.title}’ 반복 일정 ${ids.size}개를 삭제했어요`);
     S.events = S.events.filter(x => !ids.has(x.id)); editing = null; closeSheet(); save(); render(); done();
@@ -2115,6 +2193,169 @@ $("shDelete").onclick = () => {
   }
   const done = undoable(`‘${editing.title}’ 일정을 삭제했어요`);
   S.events = S.events.filter(x => x.id !== editing.id); editing = null; closeSheet(); save(); render(); done();
+};
+
+/* 함께 쓰는 일정 추가·수정·삭제 */
+function setShared(r) {
+  SH = { group: r?.group || null, events: Array.isArray(r?.events) ? r.events : [] };
+  try { localStorage.setItem(shKey(), JSON.stringify(SH)); } catch {}
+}
+const shareErr = c => ({ not_found: "초대 코드가 맞지 않거나 바뀌었어요.", already: "이미 다른 달력을 함께 쓰고 있어요. 먼저 ‘함께 쓰기 그만두기’를 해 주세요.", full: "이 달력은 8명이 꽉 찼어요.",
+  no_group: "함께 쓰는 달력이 없어요.", too_many: "시도가 너무 많아요. 잠시 뒤 다시 해 주세요.", offline: "오프라인이에요. 인터넷을 확인해 주세요." }[c] || "저장하지 못했어요. 잠시 뒤 다시 해 주세요.");
+const whoPhrase = w => w === "together" ? "함께 일정" : w === me() ? "내 일정(같이 보기)" : `${w} 님 일정`;
+function renderWho(pre, cur) {
+  const g = SH.group;
+  $(pre + "WhoBox").hidden = !g;
+  $(pre + "Who").value = g ? (cur || "me") : "me";
+  if (!g) return;
+  const opts = [["together", "함께", "모두의 시간표에 들어가요"], ["me", "나", "나만 봐요"], [me(), "나 · 같이 보기", "내 일정인데 함께 쓰는 사람도 봐요"],
+    ...g.members.filter(m => !m.me).map(m => [m.u, m.u, `${m.u} 님 일정으로 들어가요`])];
+  $(pre + "WhoPick").innerHTML = opts.map(([v, l, d]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === $(pre + "Who").value}">
+    <span class="av tint c-${memberColor(v)}">${svgIcon(v === "together" ? "users" : "user")}</span><span>${esc(l)}<small>${esc(d)}</small></span></button>`).join("");
+}
+document.querySelectorAll(".whopick").forEach(g => g.addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  $(g.dataset.who).value = b.dataset.v;
+  g.querySelectorAll("button[data-v]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+}));
+async function addShared(dates, title, s, en, who) {
+  const lk = lookState.ev || {}, btn = $("eventForm").querySelector('[type="submit"]');
+  const evs = dates.slice(0, 100).map(day => ({ id: "g" + uid(), date: day, title, start: s, end: en, memo: $("evMemo").value.trim(), priority: +$("evPri").value || 2, color: lk.color || undefined, icon: lk.icon || undefined, who }));
+  btn.disabled = true;
+  try { setShared(await api("api/share", { method: "POST", body: { action: "add", events: evs } })); }
+  catch (e) { toast(shareErr(e.code)); return; }
+  finally { btn.disabled = false; }
+  let moved = 0; if (forMe({ who })) for (const day of dates.filter(x => S.plans[x])) moved += replanIfNeeded(day, `함께 일정 ‘${title}’`);
+  view = dates[0]; $("evTitle").value = ""; $("evMemo").value = ""; resetRepeat();
+  save(); closeSheet(); go("today");
+  toast(`‘${title}’${eul(title)} ${whoPhrase(who)}${evs.length > 1 ? ` ${evs.length}개` : ""}로 넣었어요${moved ? " · 겹친 할 일을 옮겼어요" : ""}`);
+}
+async function saveSharedEdit(who) {
+  const ed = editing, s0 = $("shStart").value, e0 = $("shEnd").value, d = $("shDate").value;
+  if (!(toMin(e0) > toMin(s0))) { $("shNote").textContent = "끝나는 시간이 시작보다 늦어야 해요."; return; }
+  const f = { title: $("shTitle").value.trim() || ed.title, date: d, start: s0, end: e0, memo: $("shMemo").value.trim(), priority: +$("shPri").value || 2, color: lookState.sh.color || undefined, icon: lookState.sh.icon || undefined };
+  try {
+    if (who === "me") { // 함께 → 나만 보기
+      setShared(await api("api/share", { method: "POST", body: { action: "delete", id: ed.id } }));
+      S.events.push({ id: uid(), kind: "fixed", ...f });
+    } else {
+      setShared(await api("api/share", { method: "POST", body: { action: "upsert", event: { id: ed.shared ? ed.id : "g" + uid(), who, ...f } } }));
+      if (!ed.shared) S.events = S.events.filter(x => x.id !== ed.id); // 나만 → 함께
+    }
+  } catch (e) { $("shNote").textContent = shareErr(e.code); return; }
+  const n = replanIfNeeded(d, `바뀐 일정 ‘${f.title}’`);
+  if (ed.date !== d && S.plans[ed.date]) replanIfNeeded(ed.date, "일정 변경");
+  editing = null; closeSheet(); view = d; save(); render();
+  toast(who === "me" ? "나만 보는 일정으로 바꿨어요" : !ed.shared ? `${whoPhrase(who)}로 바꿨어요. 함께 쓰는 사람도 봐요` : `함께 쓰는 일정을 바꿨어요${n ? " · 겹친 할 일을 옮겼어요" : ""}`);
+}
+async function deleteShared(ed) {
+  try { setShared(await api("api/share", { method: "POST", body: { action: "delete", id: ed.id } })); }
+  catch (e) { $("shNote").textContent = shareErr(e.code); return; }
+  editing = null; closeSheet(); render(); syncReminders();
+  const back = { id: ed.id, date: ed.date, start: ed.start, end: ed.end, title: ed.title, memo: ed.memo, priority: ed.priority, color: ed.color, icon: ed.icon, who: ed.who };
+  toast(`‘${ed.title}’ 함께 일정을 삭제했어요`, { label: "되돌리기", run: async () => {
+    try { setShared(await api("api/share", { method: "POST", body: { action: "upsert", event: back } })); render(); syncReminders(); toast("되돌렸어요"); } catch { toast("되돌리지 못했어요"); } } });
+}
+// 다른 사람이 바꾼 함께 일정 가져오기 (앱 열 때·1분마다)
+let shareBusy = false;
+async function refreshShared() {
+  if (!auth || shareBusy) return;
+  shareBusy = true;
+  try {
+    const r = await api("api/share"), before = JSON.stringify(SH);
+    setShared(r);
+    if (JSON.stringify(SH) === before) return;
+    let moved = 0; for (let i = 0; i < 8; i++) { const d = addDays(today(), i); if (S.plans[d]) moved += replanIfNeeded(d, "함께 쓰는 일정"); }
+    if (moved) save(); else syncReminders();
+    render(); if (tab === "settings") renderShareCard();
+  } catch {} finally { shareBusy = false; }
+}
+function renderShareCard() {
+  const box = $("shareCard"), g = SH.group;
+  if (!g) {
+    box.innerHTML = `<p class="hint">가족·친구·연인과 달력을 같이 써요. <b>함께</b> 일정은 모두의 시간표에 들어가고, 이름을 고르면 그 사람 일정으로 들어가요. 내 개인 일정은 그대로 나만 봐요.</p>
+      <button class="btn-dawn" id="shareCreate">초대 링크 만들기</button>
+      <span class="flabel">받은 초대 코드로 참여</span>
+      <form class="joinbox" id="joinForm"><input id="joinCode" maxlength="8" placeholder="예: K7QM2P" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="초대 코드"><button class="btn-sm" type="submit">참여</button></form>`;
+    return;
+  }
+  const link = `${location.origin}${location.pathname}?join=${g.code}`;
+  box.innerHTML = `<ul class="members">${g.members.map(m => `<li><span class="av tint c-${memberColor(m.u)}">${svgIcon("user")}</span>${esc(m.u)}${m.me ? ' <span class="hint">(나)</span>' : ""}</li>`).join("")}</ul>
+    ${g.members.length < 2 ? '<p class="hint">아직 혼자예요. 아래 초대 링크를 보내 주세요.</p>' : ""}
+    <span class="flabel">초대 코드 <small>· 링크를 열거나, 설정 → 함께 쓰기에 이 코드를 넣으면 돼요</small></span>
+    <div class="code">${esc(g.code)}</div>
+    <div class="row"><button class="btn-sm" data-sharelink="${esc(link)}">초대 링크 보내기</button><button class="btn-sm btn-ghost" id="shareNewCode">코드 새로 만들기</button></div>
+    <button class="btn-sm btn-ghost btn-danger" id="shareLeave">함께 쓰기 그만두기</button>`;
+}
+async function joinShare(code) {
+  try { setShared(await api("api/share", { method: "POST", body: { action: "join", code } })); }
+  catch (e) { toast(shareErr(e.code)); return false; }
+  render(); renderShareCard(); syncReminders();
+  toast(`${SH.group.members.filter(m => !m.me).map(m => m.u).join(", ")} 님과 달력을 함께 써요`);
+  return true;
+}
+$("shareCard").addEventListener("submit", async e => {
+  if (e.target.id !== "joinForm") return;
+  e.preventDefault();
+  const code = $("joinCode").value.trim().toUpperCase(); if (code.length < 4) { toast("초대 코드를 넣어 주세요"); return; }
+  await joinShare(code);
+});
+$("shareCard").addEventListener("click", async e => {
+  const t = e.target;
+  if (t.closest("#shareCreate")) {
+    try { setShared(await api("api/share", { method: "POST", body: { action: "create" } })); renderShareCard(); toast("초대 코드를 만들었어요. 링크를 보내 주세요"); } catch (er) { toast(shareErr(er.code)); }
+  }
+  const sl = t.closest("[data-sharelink]");
+  if (sl) {
+    const url = sl.dataset.sharelink, text = `2-morrow에서 일정을 함께 써요. 초대 코드: ${SH.group?.code}`;
+    if (navigator.share) { try { await navigator.share({ title: "2-morrow 함께 쓰기", text, url }); } catch {} }
+    else { try { await navigator.clipboard.writeText(`${text}\n${url}`); toast("초대 링크를 복사했어요"); } catch { toast(url); } }
+  }
+  if (t.closest("#shareNewCode")) {
+    try { setShared(await api("api/share", { method: "POST", body: { action: "newcode" } })); renderShareCard(); toast("코드를 새로 만들었어요. 예전 코드·링크는 이제 안 돼요"); } catch (er) { toast(shareErr(er.code)); }
+  }
+  const lv = t.closest("#shareLeave");
+  if (lv) {
+    if (lv.dataset.sure !== "1") { lv.dataset.sure = "1"; lv.textContent = "정말 그만둘까요? 한 번 더 누르면 나가요"; return; }
+    try { setShared(await api("api/share", { method: "POST", body: { action: "leave" } })); render(); renderShareCard(); syncReminders(); toast("함께 쓰기를 그만뒀어요. 내 개인 일정은 그대로예요"); } catch (er) { toast(shareErr(er.code)); }
+  }
+});
+// 초대 링크(?join=코드)로 들어온 경우
+let pendingJoin = null;
+async function checkJoin() {
+  let code = null; try { code = localStorage.getItem("2morrow-join"); localStorage.removeItem("2morrow-join"); } catch {}
+  $("inviteNote").hidden = true;
+  if (!code || !auth) return;
+  try {
+    const r = await api("api/share?code=" + encodeURIComponent(code));
+    if (r.mine) { toast("이미 함께 쓰는 달력이에요"); return; }
+    if (r.full) { toast(shareErr("full")); return; }
+    if (SH.group) { toast(shareErr("already")); return; }
+    pendingJoin = code;
+    $("joinText").innerHTML = `<b>${esc(r.members.join(", "))}</b> 님이 2-morrow 달력을 함께 쓰자고 초대했어요.`;
+    openSheet("joinSheet");
+  } catch (e) { toast(e.code === "not_found" ? "초대 링크가 바뀌었거나 맞지 않아요. 새 링크를 받아 주세요." : "초대를 확인하지 못했어요"); }
+}
+$("joinYes").onclick = async () => { if (pendingJoin && await joinShare(pendingJoin)) { pendingJoin = null; closeSheet(); } };
+$("joinNo").onclick = () => { pendingJoin = null; closeSheet(); };
+
+/* 급한 일정 음성 입력 (아이폰 Safari·크롬의 음성 인식, 안 되면 키보드 마이크 안내) */
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+const micHint = t => { $("micHint").hidden = !t; $("micHint").textContent = t || ""; };
+const setMic = on => $("suddenMic").setAttribute("aria-pressed", String(on));
+$("suddenMic").onclick = () => {
+  if (rec) { rec.stop(); return; }
+  if (!SpeechRec) { micHint("이 화면에서는 앱 마이크를 쓸 수 없어요. 입력 칸을 누르고 키보드의 🎤 버튼으로 말해 주세요."); $("suddenText").focus(); return; }
+  try {
+    rec = new SpeechRec(); rec.lang = "ko-KR"; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    let failed = false;
+    rec.onresult = e => { $("suddenText").value = [...e.results].map(r => r[0].transcript).join(" ").trim(); };
+    rec.onerror = e => { failed = true; micHint(e.error === "not-allowed" || e.error === "service-not-allowed" ? "마이크를 쓸 수 없어요. 아이폰 설정 → Safari(또는 앱) → 마이크를 허용하거나, 키보드의 🎤 버튼으로 말해 주세요."
+      : e.error === "no-speech" ? "말소리가 안 들렸어요. 다시 눌러 말해 주세요." : "음성 인식이 안 됐어요. 키보드의 🎤 버튼으로 말해 주세요."); };
+    rec.onend = () => { rec = null; setMic(false); if (!failed) micHint($("suddenText").value.trim() ? "맞으면 ‘일정 넣기’를 눌러 주세요. 틀린 곳은 고쳐도 돼요." : ""); };
+    rec.start(); setMic(true); micHint("듣고 있어요… 예: ‘내일 오후 3시 팀플 회의 한 시간’. 말을 멈추면 끝나요.");
+  } catch { rec = null; setMic(false); micHint("음성 인식을 시작하지 못했어요. 키보드의 🎤 버튼으로 말해 주세요."); }
 };
 
 /* 할 일 수정 */
@@ -2219,6 +2460,7 @@ async function enterApp(isNew) {
   }
   insights = resp?.insights || null;
   applyTheme(S.settings.theme);
+  try { setShared(JSON.parse(localStorage.getItem(shKey()) || "null")); } catch {}
   try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz && S.settings.tz !== tz) { S.settings.tz = tz; save(); } } catch {}
   view = today();
   $("authView").hidden = true; $("appView").hidden = false;
@@ -2229,12 +2471,12 @@ async function enterApp(isNew) {
   lastDay = today();
   autoPlan();
   if (S.settings.notify) subscribeDevice(false).then(() => { renderNotify(); syncReminders(true); });
-  pullInbox();
-  if (!S.settings.theme) { renderThemePickers(); openSheet("themeSheet"); }
+  pullInbox(); refreshShared();
+  if (!S.settings.theme) { renderThemePickers(); openSheet("themeSheet"); } else checkJoin();
   if (isNew) toast(`${auth.username} 님, 환영해요. + 버튼으로 할 일부터 추가해 보세요.`);
 }
 function logout(msg) {
-  auth = null; S = DEFAULT(); closeSheet(); siriInfo = null; renderLegend();
+  auth = null; S = DEFAULT(); closeSheet(); siriInfo = null; SH = { group: null, events: [] }; renderLegend();
   try { localStorage.removeItem(TOKEN_KEY); } catch {}
   $("appView").hidden = true; $("authView").hidden = false; setMode("login");
   if (msg) $("authErr").textContent = msg;
@@ -2243,6 +2485,11 @@ $("logoutBtn").onclick = async () => { if (dirty) await pushToServer(); await un
 
 /* ---------- 시작 ---------- */
 (function boot() {
+  try {
+    const jc = new URLSearchParams(location.search).get("join");
+    if (jc) { localStorage.setItem("2morrow-join", jc.toUpperCase().replace(/[^A-Z0-9]/g, "")); history.replaceState(null, "", location.pathname); }
+    if (localStorage.getItem("2morrow-join")) $("inviteNote").hidden = false;
+  } catch {}
   let saved = null; try { saved = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); } catch {}
   if (saved?.token && saved?.username) { auth = saved; enterApp(false); }
 })();
@@ -2250,8 +2497,8 @@ function onNewDayCheck() {
   if (!auth) return;
   if (lastDay !== today()) { if (view === lastDay) view = today(); lastDay = today(); render(); autoPlan(); }
 }
-setInterval(() => { if (!auth) return; onNewDayCheck(); if (view === today()) { renderNow(); renderTimeline(); } }, 60000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden && auth) { onNewDayCheck(); render(); pullInbox(); autoPlan(); syncReminders(); } });
+setInterval(() => { if (!auth) return; if (SH.group && !document.hidden) refreshShared(); onNewDayCheck(); if (view === today()) { renderNow(); renderTimeline(); } }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && auth) { onNewDayCheck(); render(); pullInbox(); refreshShared(); autoPlan(); syncReminders(); } });
 
 /* PWA */
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
