@@ -534,8 +534,8 @@ details.guide li b{font-weight:700}
       </div>
       <div class="card">
         <div class="toggle">
-          <span>아침 브리핑 알림<small id="wakeNote">기상 시간에 오늘 일정을 잠금 화면 알림으로 보여 줘요.</small></span>
-          <button class="switch" id="wakeSwitch" role="switch" aria-checked="true" aria-label="아침 브리핑 알림"></button>
+          <span>기상 알림<small id="wakeNote">계산된 기상 시간에 휴대폰 알림이 와요. 오늘 일정도 함께 보여 줘요.</small></span>
+          <button class="switch" id="wakeSwitch" role="switch" aria-checked="true" aria-label="기상 알림"></button>
         </div>
       </div>
       <div class="card">
@@ -546,14 +546,14 @@ details.guide li b{font-weight:700}
       </div>
       <p class="section-label">기상 계산 기준</p>
       <div class="card">
-        <p class="hint">정한 기상 시간에 깨워요. 첫 일정이 이르면 <b>첫 일정 − 이동 − 준비 − 아침</b>으로 더 일찍 깨워요.</p>
+        <p class="hint">기상 시간 = <b>첫 일정 − 이동 − 준비 − (아침식사)</b>. 일정이 없는 날은 아래 시간에 깨워요.</p>
         <div class="grid3">
           <label>준비(분)<input type="number" inputmode="numeric" id="sPrep" min="0" max="180" step="5"></label>
           <label>이동(분)<input type="number" inputmode="numeric" id="sTravel" min="0" max="240" step="5"></label>
           <label>아침(분)<input type="number" inputmode="numeric" id="sMeal" min="0" max="120" step="5"></label>
         </div>
         <div class="grid2">
-          <label>기상 시간<input type="time" id="sFree"></label>
+          <label>일정 없는 날 기상<input type="time" id="sFree"></label>
           <label>가장 이른 기상<input type="time" id="sEarliest"></label>
         </div>
       </div>
@@ -1022,19 +1022,17 @@ const aiErrorText = code => ({ rate_limited: "AI 사용량이 잠시 많아요."
 // 그날 내 일정: 개인 일정 + 함께 쓰는 일정 중 ‘함께’이거나 나에게 정해진 것
 const eventsOn = d => [...S.events.filter(e => e.date === d), ...sharedMineOn(d)].sort((a,b) => toMin(a.start) - toMin(b.start));
 const hasBreakfast = d => d in S.breakfast ? !!S.breakfast[d] : !!S.settings.defaultBreakfast;
-// 기상: 정한 기상 시간에 일어남. 첫 일정이 일러서 그 시간으론 늦으면 (첫 일정 − 이동 − 준비 − 아침)으로 당김
+// 기상 = 첫 일정 − 이동 − 준비 − (아침식사). 일정 없는 날은 정해 둔 시간, 가장 이른 기상보다 일찍은 안 깨움
 function wakeInfo(d) {
   const st = S.settings, evs = eventsOn(d);
   const bf = hasBreakfast(d);
   const meal = bf ? +st.meal || 0 : 0, prep = +st.prep || 0;
-  const set = toMin(st.free);
-  if (!evs.length) return { wake: set, first: null, ready: set + prep + meal, bf, meal, bySet: true };
+  if (!evs.length) { const w = toMin(st.free); return { wake: w, first: null, ready: w + prep + meal, bf, meal }; }
   const first = evs[0];
-  const need = toMin(first.start) - (+st.travel||0) - prep - meal;
-  let w = Math.min(set, need);
-  const bySet = set <= need, early = toMin(st.earliest), clamped = w < early;
+  let w = toMin(first.start) - (+st.travel||0) - prep - meal;
+  const early = toMin(st.earliest), clamped = w < early;
   if (clamped) w = early;
-  return { wake: w, first, ready: w + prep + meal, bf, meal, clamped, bySet };
+  return { wake: w, first, ready: w + prep + meal, bf, meal, clamped };
 }
 const busyOn = d => eventsOn(d).map(e => [toMin(e.start), toMin(e.end)]).filter(([a,b]) => b > a);
 function freeGaps(d, buffer = 10, extra = []) {
@@ -1355,7 +1353,7 @@ function computeReminders() {
     const shown = items.slice(0, 6).map(x => `${x.s} ${x.t}`);
     if (items.length > 6) shown.push(`외 ${items.length - 6}개`);
     const head = `${wi.bf ? "아침 먹는 날" : "아침 건너뛰는 날"} · 오늘 ${items.length ? items.length + "개" : "일정 없음"}`;
-    add(`w-${d}-${at}`, at, `아침 브리핑 · ${fromMin(wi.wake)} 기상`, [head, ...shown].join("\n"));
+    add(`w-${d}-${at}`, at, `일어날 시간이에요 · ${fromMin(wi.wake)}`, [wi.first ? `첫 일정 ${wi.first.start} ${wi.first.title}` : "오늘은 고정 일정이 없어요", head, ...shown].join("\n"));
   }
   // 마감까지 못 끝낸 할 일: 마감날 밤 9시, 다음 날 아침 9시 (그 전에 체크하면 앱이 목록에서 빼서 안 보냄)
   if (S.settings.dueNotify !== false) for (const t of S.tasks) {
@@ -1418,12 +1416,12 @@ function renderNotify() {
   $("wakeSwitch").setAttribute("aria-checked", String(on && !!S.settings.wakeNotify));
   const perm = pushSupported() ? Notification.permission : "unsupported";
   let help = "", needDevice = false;
-  if (!on) help = "켜면 일정·할 일 시작 전, 마감을 못 지킨 할 일, 아침 브리핑을 휴대폰 알림으로 보내요. 앱을 닫아 둬도 와요.";
+  if (!on) help = "켜면 일정·할 일 시작 전, 마감을 못 지킨 할 일, 기상 시간을 휴대폰 알림으로 보내요. 앱을 닫아 둬도 와요.";
   else if (perm === "granted") help = deviceSubscribed ? "이 기기로 알림을 보내요. 앞으로 6일 치를 미리 예약해 두니, 일주일에 한 번은 앱을 열어 주세요." : "이 기기를 알림 받을 기기로 등록하는 중이에요…";
   else { help = (PUSH_FAIL[perm] || PUSH_FAIL.error)(); needDevice = perm === "default"; }
   $("pushHelp").textContent = help;
   $("deviceOn").hidden = !needDevice;
-  $("wakeNote").textContent = !on ? "설정 → 모든 알림을 먼저 켜 주세요." : S.settings.wakeNotify ? "기상 시간에 오늘 일정을 잠금 화면 알림으로 보여 줘요. 소리로 깨우는 건 위 아이폰 알람이에요." : "꺼져 있어요.";
+  $("wakeNote").textContent = !on ? "설정 → 모든 알림을 먼저 켜 주세요." : S.settings.wakeNotify ? "계산된 기상 시간에 휴대폰 알림이 와요. 오늘 일정도 함께 보여 줘요." : "꺼져 있어요.";
 }
 async function turnOnNotify() {
   const r = await subscribeDevice(true);
@@ -1440,7 +1438,7 @@ $("deviceOn").onclick = () => turnOnNotify();
 $("wakeSwitch").onclick = async () => {
   if (!S.settings.notify) { S.settings.wakeNotify = true; if (!(await turnOnNotify())) return; }
   else { S.settings.wakeNotify = !S.settings.wakeNotify; save(); render(); syncReminders(); }
-  toast(S.settings.wakeNotify ? "기상 시간에 아침 브리핑을 보내 드릴게요" : "아침 브리핑을 껐어요");
+  toast(S.settings.wakeNotify ? "매일 계산된 기상 시간에 알림을 보내 드릴게요" : "기상 알림을 껐어요");
 };
 $("dueSwitch").onclick = () => { S.settings.dueNotify = S.settings.dueNotify === false; save(); render(); syncReminders();
   toast(S.settings.dueNotify ? "마감을 못 지킨 할 일을 알려 드릴게요" : "마감 알림을 껐어요"); };
@@ -1699,16 +1697,13 @@ function renderAlarm() {
   $("alarmDay").textContent = dayLabel(view);
   $("wakeTime").textContent = fromMin(wi.wake);
   $("bfSwitch").setAttribute("aria-checked", String(wi.bf));
-  $("bfNote").textContent = wi.bySet ? (wi.bf ? `정한 기상 시간에 일어나도 아침 ${+st.meal}분을 먹을 여유가 있어요` : "아침을 건너뛰어요") : wi.bf ? `아침 ${+st.meal}분을 넣어 기상 시간을 당겼어요` : `아침을 건너뛰고 ${+st.meal}분 더 자요`;
+  $("bfNote").textContent = wi.bf ? `아침 ${+st.meal}분을 넣어 기상 시간을 당겼어요` : `아침을 건너뛰고 ${+st.meal}분 더 자요`;
   const c = $("wakeCalc");
-  if (wi.first && wi.bySet) {
-    c.innerHTML = `<span>정한 기상 시간 <b>${esc(st.free)}</b></span><span>· 첫 일정 <b>${esc(wi.first.start)}</b>까지 여유 있어요</span>`;
-  } else if (wi.first) {
+  if (wi.first) {
     c.innerHTML = `<span>첫 일정 <b>${esc(wi.first.start)}</b></span><span>−</span><span>이동 <b>${+st.travel}</b></span><span>−</span><span>준비 <b>${+st.prep}</b></span>` +
       (wi.bf ? `<span>−</span><span>아침 <b>${+st.meal}</b></span>` : "") +
-      `<span style="flex-basis:100%">첫 일정이 일러서 정한 기상 시간(${esc(st.free)})보다 일찍 깨워요</span>` +
       (wi.clamped ? `<span style="color:var(--danger);flex-basis:100%">가장 이른 기상(${esc(st.earliest)})에 맞췄어요</span>` : "");
-  } else c.innerHTML = `<span>일정이 없는 날이라 정한 기상 시간에 깨워요</span>`;
+  } else c.innerHTML = `<span>이날은 고정 일정이 없어서 정해 둔 시간(${esc(st.free)})에 깨워요</span>`;
 }
 
 function dday(due) {

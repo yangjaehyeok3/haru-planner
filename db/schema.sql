@@ -19,7 +19,7 @@ create table if not exists profiles (
   default_breakfast boolean not null default true,
   day_start         time not null default '08:00',-- 할 일을 넣을 수 있는 시간 시작
   day_end           time not null default '23:00',
-  free_wake         time not null default '08:30',-- 기상 시간 (첫 일정이 이르면 더 일찍)
+  free_wake         time not null default '08:30',-- 일정 없는 날 기상
   earliest_wake     time not null default '05:30',
   auto_plan         boolean not null default true,
   cleanup_stale     boolean not null default true, -- 오래 밀린 할 일 정리

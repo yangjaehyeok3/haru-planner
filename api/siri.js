@@ -59,8 +59,8 @@ async function dayInfo(p, date, inbox) {
     .sort((a, b) => toMin(a.s) - toMin(b.s));
   const bf = log?.breakfast ?? p.default_breakfast;
   const meal = bf ? p.breakfast_min : 0;
-  let wake = toMin(p.fw);
-  if (evs.length) wake = Math.min(wake, toMin(evs[0].s) - p.travel_min - p.prep_min - meal);
+  // 앱과 같은 식: 첫 일정 − 이동 − 준비 − (아침식사), 일정 없는 날은 정해 둔 시간
+  let wake = evs.length ? toMin(evs[0].s) - p.travel_min - p.prep_min - meal : toMin(p.fw);
   wake = Math.max(wake, toMin(p.ew));
   // 할 일은 여러 칸으로 나뉠 수 있어 제목별로 첫 칸만
   const seen = new Set(), tasks = blocks.filter(b => !seen.has(b.title) && seen.add(b.title));
