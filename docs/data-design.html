@@ -3,7 +3,7 @@
 <style>
 :root{--ink:#1A2340;--muted:#5B6478;--line:#E3E8EF;--teal:#2C6E6A;--bg:#FFFEF8}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:"IBM Plex Sans KR",sans-serif;color:var(--ink);width:1060px;height:640px;padding:14px 16px 12px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;overflow:hidden}
+body{margin:0;background:var(--bg);font-family:"IBM Plex Sans KR",sans-serif;color:var(--ink);width:1130px;height:680px;padding:14px 16px 12px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;overflow:hidden}
 h1{margin:0;font-size:16px;display:flex;align-items:baseline;gap:8px}
 h1 small{font-size:11px;color:var(--muted);font-weight:500}
 h1 .legend{margin-left:auto;font-size:10.5px;color:var(--teal);font-weight:700}
@@ -26,7 +26,7 @@ h1 .legend{margin-left:auto;font-size:10.5px;color:var(--teal);font-weight:700}
 .common{font-size:10px;color:var(--muted);padding:5px 8px;border:1px solid var(--line);border-radius:9px;background:#fff;line-height:1.4}
 .common b{font-family:"IBM Plex Mono",monospace;color:var(--ink)}
 </style></head><body>
-<h1>2-morrow 데이터 설계 <small>Supabase(PostgreSQL) · 테이블 7개 · 예시 값은 가상의 데이터</small><span class="legend">★ 개인 맞춤에 쓰는 칸</span></h1>
+<h1>2-morrow 데이터 설계 <small>Supabase(PostgreSQL) · 테이블 10개 · 예시 값은 가상의 데이터</small><span class="legend">★ 개인 맞춤에 쓰는 칸</span></h1>
 <div class="cols">
   <div class="col">
     <div class="t"><h2>users <span>계정</span></h2>
@@ -84,11 +84,15 @@ h1 .legend{margin-left:auto;font-size:10.5px;color:var(--teal);font-weight:700}
       <div class="r l"><span class="n">breakfast</span><span class="v">false</span><span class="d">그날 아침을 먹는지 → 자주 건너뛰는 요일 학습</span></div>
       <div class="r"><span class="n">plan_tip</span><span class="v">기획서를 수업 뒤에…</span><span class="d">그날 AI가 남긴 한 줄 조언</span></div>
     </div>
+    <div class="t"><h2>share_groups · share_members · shared_events <span>함께 쓰기</span></h2>
+      <div class="r"><span class="n">invite_code</span><span class="v">K7QM2P</span><span class="d">초대 코드 (링크로 보내거나 직접 입력) · 한 사람은 한 달력에만</span></div>
+      <div class="r"><span class="n">assignee</span><span class="v">비어 있음 / → users</span><span class="d">함께 쓰는 일정의 주인. 비면 ‘함께’(모두의 시간표), 있으면 그 사람 일정</span></div>
+    </div>
     <div class="common"><b>모든 표 공통</b> · <b>id</b> 고유 번호 · <b>user_id</b> 누구의 데이터인지(→ users) · <b>created_at</b> 만든 시각<br><b>Redis</b>(임시) · 로그인 시도 횟수, 보낼 알림 예약, 시리로 넣은 항목 대기함 (자동 삭제)</div>
   </div>
 </div>
 <div class="foot">
   <div class="box"><b>어디에?</b> 계정·일정·할 일은 <b>Supabase(서버 DB)</b>, 휴대폰 브라우저에 사본을 둬 오프라인에서도 열림. <b>왜?</b> 여러 기기에서 같은 계정, 표로 개인 기록 분석 가능, 무료.</div>
-  <div class="box cut"><b>모으지 않음</b> 이메일·실명·전화번호·위치. AI에는 아이디 없이 제목·시간만 보냄. <b>뺀 칸</b> 일정 <b>장소</b> → 메모로 합침 · <b>배치 못 한 목록</b> → 계산하면 나와서 저장 안 함</div>
+  <div class="box cut"><b>모으지 않음</b> 이메일·실명·전화번호·위치. 개인 일정은 함께 쓰는 사람에게도 안 보임. AI에는 아이디 없이 제목·시간만 보냄. <b>뺀 칸</b> 일정 <b>장소</b> → 메모로 합침 · <b>배치 못 한 목록</b> → 계산하면 나와서 저장 안 함</div>
 </div>
 </body></html>
